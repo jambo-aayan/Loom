@@ -8,25 +8,21 @@ Owner is Aayan for every question (solo project). The ones that block real-money
 
 | ID | Question | Why it matters | Blocks | Status |
 |---|---|---|---|---|
-| Q4 | Is `loom-t212-live-api-key` filled in Secret Manager, and is the live trading gate on in production? Has a live order ever been placed? | Decides whether R1–R8 are demo bugs or live money risks today | Priority of everything in [00](00-index.md) | Open |
-| Q6 | How should the API be closed? Adopt ADR-0017 from `vonwqj` (shared secret held server-side), or something else? Should the Cloud Run service be locked down before then? Also: should the T212 client keep logging full order payloads? | R1: anyone can turn on live trading or approve trades. R8: paid LLM spend | 05 S1; any live use | Open |
-| Q7 | How should an order with an unknown outcome be recorded? ADR-0014 assumes a stuck `submitted` row, but the code writes nothing before the HTTP call and reverts to `pending` (R2). It also records `NEW` and partial fills as `failed` (R3). | Duplicate real orders; holdings untracked or filed under the wrong Book | 05 S2; ADR-0014 needs amending | Open |
-| Q1 | Which line of work is canonical: `main`; `claude/loom-trading-strategy-logic-vonwqj` (exit enforcement, auth, ADRs 0017–0025, strategy research); or `claude/loom-v4-design-setup-oeyo7h` (rebuild plan D1–D33, calendars, symbol mapping)? `v4` was written without `vonwqj`'s work, and the two contradict each other (e.g. `v4` says exit enforcement is missing). | Issues #50–#59 and #61 are closed but their code isn't on `main` or deployed | P6 and everything after; 05 S3 | Open |
-| Q2 | ADR-0017 is "API authentication" on `vonwqj` and "data sources by market" on `v4`. Which keeps the number? | Merging either branch breaks the other's ADR links | Merging either branch | Open |
-| Q3 | Does this `docs/plan/` set (00–06) replace the `v4` branch's `docs/plan/` (01-current-state … 09, LAUNCH-TIMELINE), merge with it, or give way to it? | Two plan sets in one folder breaks "one home per fact" | Merging `v4` | Open |
-| Q5 | What's actually deployed? `v4` says both services served `76770a6` on 2026-09-22. Was any `vonwqj` code ever deployed (e.g. by hand), and are the dry-run exit tables in the Neon schema? | Can't trust "where it stands" without it | 05 setup | Open |
+| Q3 | When `v4` is reconciled (after `vonwqj`, per Q1), which of its decisions D1–D33 become ADRs, and what happens to its `docs/plan/` files (01-current-state … 09, LAUNCH-TIMELINE) next to this set? | Two plan sets in one folder breaks "one home per fact"; some D-decisions contradict `vonwqj` ADRs | Merging `v4`; P? | Open (re-scoped 2026-12-01) |
+| Q5 | What's actually deployed? `v4` says both services served `76770a6` on 2026-09-22. Was any `vonwqj` code ever deployed (e.g. by hand), and are the dry-run exit tables in the Neon schema? Does the deploy run Alembic migrations, or will the `vonwqj` merge need a manual migration? | The `vonwqj` merge adds tables | `vonwqj` merge | Open |
 | Q10 | Adopt #49 / ADR-0018 exit enforcement as built on `vonwqj`? When does `demo` switch from dry run to live enforcement? | R4: stops and targets need a human click on `main` | P6, #60, 05 S3 | Open |
 | Q8 | What should sizing be based on: cash, account value, or a fixed Loom budget? Should exposure be per Book or per Environment? Should prices be live or the `reference_price`? (ADR-0020 on `vonwqj` and the `v4` sizing docs answer this differently.) | R5: caps are miscomputed today | 05 S4; any live use | Open |
 | Q9 | Daily loss: value positions at live price instead of cost? How should a bad first snapshot be recovered? (BACKLOG has options.) | R6: false trips, or blind to real losses | 05 S4 | Open |
 | Q12 | Should the Settings kill switch cover `live`, or be replaced by Pause/Halt (D33 on `v4`)? | R7: no one-tap live halt in the UI | Live use | Open |
 | Q13 | Should passes and approvals be blocked outside exchange hours? (`v4` T0.3 adds calendars.) | Market orders queued overnight feed R3 | 05 scope | Open |
-| Q19 | What must a strategy show before it's set to `live-enabled`? `v4` proposes a per-strategy promotion gate; nothing is agreed on `main`. | No exit criterion for demo | First live trade | Open |
+| Q19 | What must a strategy show before it's set to `live-enabled`, and what must be true of the system before a live key goes in at all (R1–R8 fixed)? `v4` proposes a per-strategy promotion gate; nothing is agreed on `main`. | No exit criterion for demo | Putting in a live key; first live trade | Open |
 | Q11 | What is the v1 strategy roster: ADR-0009's five, `vonwqj`'s ADR-0023/0025 (segments; Steady Dip retired; Deep Dip blocked on execution timing), or `v4`'s four (retire Compounder, Harvester and Trend Follower; rework Dip-Buyer)? | Decides whether #33–#35 are worth finishing | P2 close-out | Open |
 | Q20 | Twelve Data's free tier doesn't cover LSE, so production LSE bars come from yfinance. Amend ADR-0008 (the `v4` D25 makes Yahoo primary for LSE)? | Production depends on a source ADR-0008 says not to rely on | Data reliability | Open |
 | Q21 | Fix the backtest fills (signal close → next open), or hide the backtest (`v4` D4)? | Calibrated confidence and promotion decisions rely on backtest numbers | Q19 | Open |
 | Q14 | Which schedule is intended? Trade-pass was changed by hand to every 30 minutes; `setup.sh` says 08:00 UTC, with no time zone. Should the live jobs be captured as code? | Infra drift; summer-time shift against LSE hours | Ops | Open |
 | Q15 | Should real email (SMTP) and Web Push (VAPID) be configured? `setup.sh` has no secrets for them, so senders default to fakes. | Notifications, including kill-switch alerts, may never arrive | #39–#41 close-out; 05 measures | Open |
-| Q22 | Is Loom meant to stay on Gemini only (no Anthropic key, ADR-0016), with the paid Sonnet tier unused? | Paid tier (F44) is dead code without it; cost exposure with it (R8) | #48 close-out | Open |
+| Q22 | Is Loom meant to stay on Gemini only (no Anthropic key, ADR-0016), with the paid Sonnet tier unused? | Paid tier (F44) is dead code without it | #48 close-out | Open |
+| Q27 | The T212 client logs every request and response body, including order payloads. Keep that, trim it, or turn it off before a live key goes in? | Logs could hold account and order details | Live use | Open (raised 2026-12-01) |
 | Q16 | #43, #44, #45, #46 and #48 have code and tests on `main` but are open. Check each against its criteria and close or re-scope it. | The tracker understates progress (the 2026-09-15 audit didn't cover these) | Accurate 04 | Open |
 | Q23 | Should risk limits be shown and editable in Settings? Are per-strategy limits wanted? (#29's first criterion; there's no schema for per-strategy limits.) | #29 can't close | P1 close-out | Open |
 | Q17 | Record hosting (Vercel, Neon, Cloud Run) as an ADR, and remove the stale "Deployment target not yet decided" entry in `BACKLOG.md`? | Contradictory sources | — | Open |
@@ -39,23 +35,25 @@ Owner is Aayan for every question (solo project). The ones that block real-money
 
 ```mermaid
 flowchart LR
-  Q4["Q4 is live on?"] --> PRI["Urgency of R1–R8"]
-  Q6["Q6 API auth"] --> S1["05 · S1"]
-  Q7["Q7 unknown-outcome orders"] --> S2["05 · S2"]
-  Q1["Q1 canonical branch"] --> Q2["Q2 ADR-0017 clash"]
-  Q1 --> Q3["Q3 which docs/plan"]
-  Q1 --> Q10["Q10 exit enforcement"]
-  Q1 --> Q11["Q11 roster"]
+  SEC["Secrets: LOOM_API_KEY + login password<br/>(Secret Manager + Vercel)"] --> MRG["Merge vonwqj → main"]
+  Q5["Q5 what's deployed / migrations"] --> MRG
+  MRG --> S1["05 · S1 site login"]
+  MRG --> DRY["Exit pass in dry run"]
+  DRY --> Q10["Q10 switch demo to live enforcement"]
   Q10 --> S3["05 · S3"]
   Q10 --> I60["#60"]
+  S2["05 · S2 (ADR-0014 amendment)"]
   Q8["Q8 sizing basis"] --> S4["05 · S4"]
   Q9["Q9 daily loss"] --> S4
-  Q21["Q21 backtest fills"] --> Q19["Q19 promotion bar"]
+  MRG --> Q3["Q3 reconcile v4"]
+  Q3 --> Q11["Q11 roster"]
+  Q11 --> P2["Close P2 (#33–#35)"]
+  Q21["Q21 backtest fills"] --> Q19["Q19 promotion bar / live key"]
   S1 & S2 & S3 & S4 --> SAFE["Safe demo day (05)"]
   SAFE --> Q19
   Q12["Q12 live halt"] --> LIVE["First live trade"]
+  Q27["Q27 order logging"] --> LIVE
   Q19 --> LIVE
-  Q11 --> P2["Close P2 (#33–#35)"]
 ```
 
 ## Decision log
@@ -82,11 +80,19 @@ These are the decisions on `main`. Each row gives the question in one line and l
 | ADR-0016 | What if there's no Anthropic key? | [ADR-0016](../adr/0016-screening-and-ask-fall-back-to-gemini.md) | 2026-09-09 | 03, 04 |
 | — | Where is it hosted? | [`docs/deployment.md`](../deployment.md) (not an ADR; Q17) | in use | 03 |
 
-No questions from this set have been closed yet. Answers from the first review go here.
+### Answered in review
+
+| ID | Question | Answer | Date | Landed in |
+|---|---|---|---|---|
+| Q4 | Can Loom reach the live T212 account? | No. No live key is set (owner's statement, not re-checked). R1–R8 hit demo only, and each must be fixed before a live key goes in (Q19). | 2026-12-01 | 00 |
+| Q6 | How should the API be closed? | ADR-0017 from `vonwqj` (server-side key, Vercel proxy, fails closed, CORS narrowed) **plus** a password login on the Vercel site: an httpOnly same-origin session cookie, checked before the proxy forwards. Why: as built, the proxy adds the key to any request that reaches it, so ADR-0017 alone moves the open door from the Cloud Run URL to the Vercel URL. Same-origin also removes the cross-site cookie problem ADR-0017 had with option 3. ADR-0017's text gets an amendment when `vonwqj` merges. | 2026-12-01 | 00 R1, 03, 04 F10, 05 S1 |
+| Q7 | How is an order with an unknown outcome recorded? | Write the `Order` row first; never re-send; record `unknown`; resolve by T212 order id when there is one, otherwise flag it to the owner. | 2026-12-01 | [ADR-0014 amendment](../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it), 05 S2 |
+| Q1 | Which line of work is canonical? | Merge `vonwqj` into `main` first, since it holds the safety code and tests. Then reconcile `v4`: bring its code across and fold in the decisions that still hold as ADRs (Q3). | 2026-12-01 | 00, 02 |
+| Q2 | Who keeps ADR-0017? | `vonwqj`'s "API authentication" keeps it. `v4`'s "data sources by market" gets the next free number when `v4` is reconciled. Follows from Q1. | 2026-12-01 | Q3 |
 
 ### Decisions recorded only on unmerged branches
 
-These are **not** decisions on `main`. They're listed so nothing is lost; their status is Open (Q1) until a branch is merged. Links point at the branch.
+These are **not** on `main` yet. Q1 (2026-12-01) decided that `vonwqj`'s ADRs come over first; they count as decisions on `main` once merged. `v4`'s decisions stay open under Q3. Links point at the branch.
 
 - `vonwqj`: [ADR-0017 API authentication](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0017-api-authentication.md), [ADR-0018 exit enforcement](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0018-exit-enforcement.md), [ADR-0019 costs and volatility-scaled exits](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0019-trading-costs-and-volatility-scaled-exits.md), [ADR-0020 sizing, capital budget, co-holding](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0020-position-sizing-capital-budget-and-co-holding.md), ADR-0021 (superseded), [ADR-0022 manual trading](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0022-manual-trading.md), [ADR-0023 strategy segments](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0023-strategy-structure-segments-and-shared-implementations.md), ADR-0024 (superseded), [ADR-0025 reversion measured](https://github.com/jambo-aayan/Loom/blob/claude/loom-trading-strategy-logic-vonwqj/docs/adr/0025-reversion-measured-steady-dip-retired.md). Also the audits in `docs/*-audit.md` and `docs/strategy-and-universe-gap-analysis.md` on that branch.
 - `v4`: [decisions D1–D33](https://github.com/jambo-aayan/Loom/blob/claude/loom-v4-design-setup-oeyo7h/docs/plan/02-decisions.md), [ADR-0017 data sources by market](https://github.com/jambo-aayan/Loom/blob/claude/loom-v4-design-setup-oeyo7h/docs/adr/0017-data-sources-by-market.md), [launch timeline](https://github.com/jambo-aayan/Loom/blob/claude/loom-v4-design-setup-oeyo7h/docs/plan/LAUNCH-TIMELINE.md).

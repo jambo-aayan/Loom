@@ -1,6 +1,6 @@
 # 05 · First build plan: a safe demo day
 
-**Status: Proposed.** Not agreed by the owner. Every check below is taken from a gate already written elsewhere: R1–R6 in [00](00-index.md), the #49 acceptance criteria, ADR-0014, and the Phase 0 gate on the `v4` branch. This plan only puts them together. It is meant to hold whichever branch wins Q1.
+**Status: Proposed as a whole.** S1, S2 and the path for S3 were agreed on 2026-12-01 (Q6, Q7, Q1). S3's switch-on (Q10) and S4 (Q8, Q9) are still open. Every check below is taken from a gate already written elsewhere: R1–R6 in [00](00-index.md), the #49 acceptance criteria, ADR-0014, and the Phase 0 gate on the `v4` branch. This plan only puts them together.
 
 ## The question it answers
 
@@ -12,9 +12,9 @@ On `main` today the answer is no (R1–R5). No strategy work and no live trading
 
 | # | Change | Fixes | Decision needed first |
 |---|---|---|---|
-| S1 | Close the API to the public | R1, R8 | Q6 (shared secret per ADR-0017 on `vonwqj`, or another way) |
-| S2 | Write the `Order` row before calling T212, and record an unknown outcome as unknown, never as failed or pending | R2, R3 | Q7 |
-| S3 | Exit enforcement on demo, in dry-run mode first, then live enforcement | R4 | Q1, Q10 (the code exists on `vonwqj`) |
+| S1 | Close the API: ADR-0017 (comes with the `vonwqj` merge) plus a password login on the Vercel site, checked before the proxy forwards | R1, R8 | **Agreed 2026-12-01** (Q6) |
+| S2 | Implement the [ADR-0014 amendment](../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it): `submitting` row first, `unknown` outcome, resolve by T212 id, flag the rest | R2, R3 | **Agreed 2026-12-01** (Q7) |
+| S3 | Exit enforcement on demo, in dry-run mode first, then live enforcement | R4 | Merge path agreed 2026-12-01 (Q1); when to switch to live is Q10 |
 | S4 | Value held positions at live prices across the whole `Environment` for sizing, exposure and daily loss | R5, R6 (valuation part) | Q8, Q9 |
 
 Out of the slice (see "What's not tested"): strategy changes, the UI rebuild, the budget fence, and market-hours gating, unless Q13 says otherwise.
@@ -34,7 +34,7 @@ Out of the slice (see "What's not tested"): strategy changes, the UI rebuild, th
 | T3 · time | Demo position whose `Exit plan` time limit runs out that day | Sold at the time limit |
 | T4 · lost response | Fake broker in tests that executes the order and then raises a timeout | One `Order` row with an "unknown" outcome; re-approving does **not** send a second order |
 | T5 · slow fill | Fake broker that returns `NEW` and then `FILLED` after polling stops | The order isn't recorded as failed; the holding stays in the strategy's `Book`, not `Manual` |
-| T6 · stranger | Call `POST /settings/live-trading-gate/enable` with no credential | Rejected |
+| T6 · stranger | Call `POST /settings/live-trading-gate/enable` with no credential, directly on Cloud Run **and** through the Vercel `/api/loom/` proxy without a login session | Both rejected |
 | T7 · two signals, one pass | Two auto-approved entries in the same pass | Together they never exceed cash or the exposure cap |
 
 T4, T5 and T7 run as pytest against fakes, following the existing fake-boundary pattern. T1–T3 and T6 run against the deployed demo.
@@ -49,9 +49,9 @@ T4, T5 and T7 run as pytest against fakes, following the existing fake-boundary 
 
 ## How the round runs
 
-1. Owner answers Q1, Q6, Q7 and Q10 (and Q8/Q9 if S4 is in).
-2. Build S1, S2 and S4 with the tests T4–T7. Merge to `main`, which deploys.
-3. Bring in S3 per Q1, in **dry-run** mode. Let it record decisions for at least one full trading day, then review them as #60's comment asks (stops that fire within days of entry are measuring noise).
+1. Owner puts `LOOM_API_KEY` and the login password in Secret Manager and Vercel. Then merge `vonwqj` into `main`; this deploys ADR-0017 and the exit pass in **dry-run** mode. Owner answers Q10 (and Q8/Q9 if S4 is in).
+2. Build S1's login, S2 and S4 with the tests T4–T7. Merge to `main`, which deploys.
+3. Let the exit pass record dry-run decisions for at least one full trading day, then review them as #60's comment asks (stops that fire within days of entry are measuring noise).
 4. Owner turns on live enforcement for `demo`.
 5. Open T1–T3, run a full demo trading day, then check the measures.
 6. Review session: update [00](00-index.md) (clear R1–R6 that passed), [04](04-features.md) and [06](06-open-questions.md).

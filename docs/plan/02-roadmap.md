@@ -1,6 +1,6 @@
 # 02 · Roadmap
 
-Phases come from the milestones already used in the issue titles (M1–M5) and from #49. Each gate is the acceptance criteria already written in those issues; nothing here adds new criteria. Phases after P5 are **not decided**: both unmerged branches propose a different next sequence (Q1).
+Phases come from the milestones already used in the issue titles (M1–M5) and from #49. Each gate is the acceptance criteria already written in those issues; nothing here adds new criteria. Q1 was decided 2026-12-01: `vonwqj` merges first, then `v4` is reconciled. The phase after P6 is still to be agreed (Q3).
 
 ## Phases
 
@@ -11,8 +11,8 @@ Phases come from the milestones already used in the issue titles (M1–M5) and f
 | P3 | M3 · Notifications | Web Push on Android, iOS deep link, email links, digest (#39–#42) | #39/#40 verified on a real device; #41/#42 criteria | P1 | **Partial.** #41 and #42 done; #39/#40 need a device |
 | P4 | M4 · Manual book and ask | Reconciliation, position commentary, ask (#43–#45) | #43–#45 criteria | P1 | **Built, not closed** (Q16) |
 | P5 | M5 · Polish | Per-Book P&L, mobile pass, research tier (#46–#48) | #46–#48 criteria (Playwright at 375px for #47) | P2, P4 | **Partial.** #46 and #48 built; #47 not done |
-| P6 | Exit enforcement (#49) | A shared exit layer on its own schedule, shipped in dry-run mode first; then remove strategy self-enforcement (#60) | #49 criteria; #60 only after every `Environment` holding positions runs **live** enforcement | Q1, Q10 | **Built on `vonwqj`, not on `main`.** #60 deliberately not started |
-| P? | Next phase | Not decided. `v4` proposes "Phase 0: Foundation" (enforcer, budget, sizing, pause/halt, notifications); `vonwqj` proposes strategy rework (ADR-0023/0025) | **Open (Q1)** | Q1 | Proposed on branches only |
+| P6 | Exit enforcement (#49) | A shared exit layer on its own schedule, shipped in dry-run mode first; then remove strategy self-enforcement (#60) | #49 criteria; #60 only after every `Environment` holding positions runs **live** enforcement | Q10 | **Built on `vonwqj`; merge decided 2026-12-01 (Q1).** #60 deliberately not started |
+| P? | Next phase | Not decided. Candidates: `v4`'s "Phase 0: Foundation" (budget, sizing, pause/halt, notifications; its exit enforcer is already covered by P6) and `vonwqj`'s strategy rework (ADR-0023/0025) | **Open (Q3, Q11)** | P6 | Proposed on branches only |
 | Live | First real-money trade | A strategy set to `live-enabled` by hand, live trading gate on | **Open (Q19).** No agreed promotion bar on `main` | R1–R8 handled; Q19 | Not started (A1, Q4) |
 
 ## Diagram
@@ -24,9 +24,9 @@ flowchart LR
   P1 --> P4["P4 · M4 manual book + ask<br/>built, issues open"]:::part
   P2 --> P5["P5 · M5 polish<br/>partial"]:::part
   P4 --> P5
-  P1 --> P6["P6 · exit enforcement #49<br/>on vonwqj only"]:::branch
+  P1 --> P6["P6 · exit enforcement #49<br/>on vonwqj, merge decided"]:::branch
   P6 --> P60["#60 remove self-enforced exits<br/>blocked on live enforcement"]:::blocked
-  P6 --> PX["Next phase<br/>Q1: v4 Phase 0 or vonwqj rework?"]:::open
+  P6 --> PX["Next phase<br/>Q3/Q11: v4 Phase 0 or vonwqj rework?"]:::open
   PX --> LIVE["First live trade<br/>gate: Q19"]:::open
 
   classDef done fill:#d7f5dd,stroke:#2e7d32,color:#000
@@ -38,7 +38,7 @@ flowchart LR
 
 ## Next steps
 
-1. Q4 and Q6: find out whether live can be reached, and close the API (R1).
-2. Q1: pick the canonical line of work. That decides whether P6 lands on `main`, and what P? is.
-3. Run [05](05-first-build.md), which proves the money path is safe on demo whichever branch wins.
+1. Set `LOOM_API_KEY` and the login password in Secret Manager and Vercel, then merge `vonwqj` into `main`. This lands P6 (dry run) and ADR-0017.
+2. Run [05](05-first-build.md): the site login (S1), recording orders first (S2), turning on exit enforcement (S3, needs Q10), and valuation (S4, needs Q8/Q9).
+3. Reconcile `v4` into `main` (Q3) and settle the roster (Q11). That defines P?.
 4. Close or re-scope the stale issues (Q16) so that "what's left" in [04](04-features.md) matches the tracker.

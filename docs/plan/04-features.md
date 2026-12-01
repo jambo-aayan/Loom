@@ -22,13 +22,13 @@ Each feature is one row. Status comes from the code on `main` and the #1 sub-iss
 | F01 | Trading pass entrypoint, demo and live | v1 | Done | #25 criteria; a demo pass produces real pending signals | #25, ADR-0002 |
 | F02 | Approve / reject with a note | v1 | Done | #25, #27 criteria | #25 |
 | F03 | Risk and sizing layer | v1 | **Broken** (R5) | Caps computed across the whole `Environment` at live prices (ADR-0010). Basis is open (Q8) | ADR-0010, Q8 |
-| F04 | Order submission with idempotency | v1 | **Broken** (R2, R3) | No path can send a second order for one `Signal`; an order with an unknown outcome is recorded as unknown | ADR-0014, Q7 |
+| F04 | Order submission with idempotency | v1 | **Broken** (R2, R3); fix agreed 2026-12-01 | Per the ADR-0014 amendment: `Order` row before the call; `unknown` never re-sent; resolved by T212 id, or by hand if there is no id. Proven by 05 T4/T5 | ADR-0014 |
 | F05 | Kill switch (database, checked before every order) | v1 | Done (backend); UI is demo only (R7) | #29: the toggle blocks the next order in either env | #29, Q12 |
 | F06 | Live trading gate and auto-trading gate | v1 | Done | CONTEXT.md definitions | CONTEXT.md |
 | F07 | Daily loss limit that auto-engages the kill switch | v1 | **Broken** (R6) | Uses live value; a bad snapshot can be recovered without database surgery | BACKLOG, Q9 |
-| F08 | Exit enforcement (exit pass, trailing stop, dry run, notify on exit) | v1? | **On branch** `vonwqj` (#50–#59 closed, not merged) | #49 criteria | #49, Q10 |
+| F08 | Exit enforcement (exit pass, trailing stop, dry run, notify on exit) | v1 | **On branch** `vonwqj` (#50–#59 closed, not merged) | #49 criteria | #49, Q10 |
 | F09 | Remove strategies' own target/stop checks | v1? | Proposed. Deliberately not started | #60 criteria, after live enforcement is on | #60 |
-| F10 | API authentication | ? | **On branch** `vonwqj` (ADR-0017) | Q6 | R1, Q6 |
+| F10 | API authentication | v1 | **On branch** `vonwqj` (ADR-0017); site login not built. Agreed 2026-12-01 | Unauthenticated write calls through either the Cloud Run URL or the Vercel URL are rejected (05 T6) | R1, Q6 |
 | F11 | Signal expiry; a pass doesn't re-propose a still-pending signal | v1 | Done. Exit signals still expire on `main` (#52 is on the branch) | — | #52 |
 
 ## Strategies

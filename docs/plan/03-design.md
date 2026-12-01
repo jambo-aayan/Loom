@@ -78,7 +78,7 @@ Status for decisions on `main` is the date the ADR was added in git. Decisions r
 | Stack | FastAPI, Next.js, Neon Postgres | [ADR-0001](../adr/0001-tech-stack.md) | Agreed 2026-09-07 |
 | Runtime | Scheduled single-pass jobs, not a daemon | [ADR-0002](../adr/0002-scheduled-single-pass-runtime.md) | Agreed 2026-09-07 |
 | Persistence | Own audit trail; T212 is ground truth for positions | [ADR-0003](../adr/0003-own-audit-trail-plus-live-t212-as-ground-truth.md) | Agreed 2026-09-07 |
-| Tenancy | Single user, no auth, with seams for more later | [ADR-0004](../adr/0004-single-user-v1-with-multi-tenancy-seams.md) | Agreed 2026-09-07. **Challenged by R1 / Q6** |
+| Tenancy | Single user, no auth, with seams for more later | [ADR-0004](../adr/0004-single-user-v1-with-multi-tenancy-seams.md) | Agreed 2026-09-07. Still holds; access control added by ADR-0017 + site login (Q6, agreed 2026-12-01) |
 | Approval | Manual by default, auto opt-in | [ADR-0005](../adr/0005-manual-approval-by-default.md) | Agreed 2026-09-07 |
 | Broker client | Own thin T212 client; rate limits confirmed against the real API | [ADR-0006](../adr/0006-custom-trading212-client.md) | Agreed 2026-09-07 |
 | Environments | Demo and live run in parallel | [ADR-0007](../adr/0007-demo-and-live-as-parallel-environments.md) | Agreed 2026-09-07 |
@@ -88,7 +88,7 @@ Status for decisions on `main` is the date the ADR was added in git. Decisions r
 | Evaluation | Log everything, counterfactuals, config versions, metrics | [ADR-0011](../adr/0011-evaluation-and-logging.md) | Agreed 2026-09-07 |
 | Mobile | PWA, Web Push, email action links | [ADR-0012](../adr/0012-mobile-and-notifications.md) | Agreed 2026-09-07 |
 | Research tier | Gemini auto (free) and Sonnet manual (paid); only `investment` style | [ADR-0013](../adr/0013-dual-provider-insight-research.md) | Agreed 2026-09-07 |
-| Idempotency | Database unique key only; a lost response is a known gap | [ADR-0014](../adr/0014-t212-order-idempotency.md) | Agreed 2026-09-07. **Code doesn't match the gap it describes (R2, Q7)** |
+| Idempotency | Database unique key only; a lost response is a known gap | [ADR-0014](../adr/0014-t212-order-idempotency.md) | Agreed 2026-09-07; **amended 2026-12-01** (record before sending, `unknown` outcome; Q7). Code not yet changed (05 S2) |
 | Trade ledger | Reuse FIFO reconstruction, no `Trade` table | [ADR-0015](../adr/0015-live-trade-ledger.md) | Agreed 2026-09-07 |
 | LLM fallback | Screening and ask fall back to Gemini | [ADR-0016](../adr/0016-screening-and-ask-fall-back-to-gemini.md) | Agreed 2026-09-09 |
 | Hosting | Vercel, Neon, Cloud Run, Cloud Scheduler | [`docs/deployment.md`](../deployment.md) | In use; no ADR, and `BACKLOG.md` still says "not decided" (Q17) |
@@ -96,8 +96,8 @@ Status for decisions on `main` is the date the ADR was added in git. Decisions r
 ## Security and data handling
 
 - **Secrets:** env config only, never stored in the database (ADR-0004). In production they come from Secret Manager (`infra/gcp/setup.sh`). Demo and live T212 keys are separate secrets.
-- **API access:** none. The service is public with `allow_origins=["*"]` (R1). The only signed endpoints are the email action links (`action_links.py`), which are single-use and expire quickly (ADR-0012).
+- **API access:** none on `main` today. The service is public with `allow_origins=["*"]` (R1). The only signed endpoints are the email action links (`action_links.py`), which are single-use and expire quickly (ADR-0012). **Agreed 2026-12-01 (Q6):** ADR-0017 (a server-side key added by the Vercel proxy, failing closed, with CORS narrowed), plus a password login on the Vercel site using an httpOnly same-origin session cookie, checked before the proxy forwards anything. Email action links stay exempt and keep their signed tokens. Push approve/reject from the service worker goes through the same logged-in origin.
 - **Safety checks at the chokepoint:** `execute_signal` checks the idempotency key, the kill switch and the live gate before sending any order, on every path (UI, email, push, auto). Approval through any channel re-runs sizing on the server (ADR-0012, "Safety is unchanged").
 - **LLM output is advisory only:** an `Insight` can't create an `Order` (CONTEXT.md, `Insight`).
 - **Personal data:** one user's brokerage positions and orders in Neon. There's no per-user isolation, by design (ADR-0004).
-- **Logging:** the T212 client logs every request and response body (`t212_client._request`), including order payloads. Whether that's acceptable for the live account is unreviewed; it's folded into Q6.
+- **Logging:** the T212 client logs every request and response body (`t212_client._request`), including order payloads. Whether that's acceptable for the live account is unreviewed (Q27).

@@ -28,17 +28,17 @@ There are no other users. Multi-tenancy is out of scope (ADR-0004).
 | Backtesting | Same strategy code; draft-config backtest and diff | No-code parameter tuning UI |
 | Insights | Screening, research tier, ask, position commentary; advisory only (ADR-0009, -0013, -0016) | — |
 | Mobile & notifications | PWA, Web Push, email action links (ADR-0012) | Native apps; guaranteed inline actions on iOS; Telegram |
-| Exits | **Open: Q10.** Not in the ADRs on `main`; ADR-0018 on `vonwqj` adds an exit layer | — |
-| Auth | **Open: Q6.** ADR-0004 says single user, no auth; ADR-0017 on `vonwqj` adds a shared secret | Per-user auth and billing |
+| Exits | ADR-0018's exit layer, arriving with the `vonwqj` merge (Q1, 2026-12-01). When `demo` switches to live enforcement: Q10 | — |
+| Auth | ADR-0017 (shared secret via the Vercel proxy) plus a site password login. Agreed 2026-12-01 (Q6); ADR-0004's single user still stands | Per-user auth and billing |
 | Data | Twelve Data primary, yfinance supplement (ADR-0008) | FMP fallback |
 | Testing | Backend pytest; OpenAPI contract to the frontend | Playwright E2E (BACKLOG) |
 | Onboarding | Env-configured keys (ADR-0004) | Landing and onboarding UI |
 
 ## Assumptions (taken from the sources; none has been re-checked)
 
-- A1. Only demo has been traded so far (ADR-0014 "Phase 1's demo-only operation"; the #1 audit cites "real Demo positions"). **Not proven; see Q4.**
+- A1. Only demo has been traded so far (ADR-0014 "Phase 1's demo-only operation"; the #1 audit cites "real Demo positions"). **Confirmed by the owner 2026-12-01 (Q4): no live key is set.**
 - A2. T212 live supports market orders only, its order endpoints are not idempotent, and rate limits are per account (#1 problem statement; ADR-0006, ADR-0014).
-- A3. The universe on `main` is a handful of LSE ETFs in Yahoo format (`cli/main.py`). Growing it is discussed only on unmerged branches (Q11).
+- A3. The universe on `main` is a handful of LSE ETFs in Yahoo format (`cli/main.py`). Growing it is discussed on `vonwqj` and `v4` (Q11).
 - A4. Free tiers (Twelve Data, Gemini) are enough at single-user volume (ADR-0008, ADR-0016).
 
 ## What "done" means for v1
