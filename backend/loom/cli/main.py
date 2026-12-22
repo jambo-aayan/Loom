@@ -23,7 +23,14 @@ from loom.insight.research import run_research_job
 from loom.insight.screening import run_screening_job
 from loom.models import BacktestRun, Environment
 from loom.models import Strategy as StrategyModel
-from loom.notifications.dispatch import notify_daily_loss_limit, notify_failed_auto_approvals, notify_new_signals
+from loom.notifications.dispatch import (
+    notify_daily_loss_limit,
+    notify_exit_executed,
+    notify_failed_auto_approvals,
+    notify_new_signals,
+)
+from loom.config_versions import duplicate_version_numbers
+from loom.exit_pass import run_exit_pass
 from loom.reconciliation import manual_positions
 from loom.seed import seed_all_strategies
 from loom.settings import get_settings
@@ -179,6 +186,64 @@ def reconcile(environment: str):
     click.echo(f"{len(manual)} untracked position(s) for {environment}, attributed to Manual:")
     for snap in manual:
         click.echo(f"  {snap.instrument}: {snap.quantity:g} @ {snap.average_price:.2f}")
+
+
+@cli.command("exit-pass")
+@click.option("--environment", type=click.Choice(["demo", "live"]), default="demo", show_default=True)
+def exit_pass(environment: str):
+    """Evaluate every open Position carrying an Exit plan (#53, ADR-0018).
+
+    Runs far more often than the entry pass: entries are patient by design, exits are not. In dry
+    run it records what it would have done and sells nothing — those records are the first
+    feedback any exit parameter in the roster has ever had (gap analysis D0).
+    """
+    db.init_db()
+    session = next(db.get_session())
+    seed_all_strategies(session)
+
+    env = Environment(environment)
+    decisions = run_exit_pass(env, session, get_broker(env), get_market_data_source())
+
+    # Outside the pass, matching how the trading pass notifies: delivery is a side effect the
+    # call site opts into, not something baked into the state machine.
+    executed_ids = [d.executed_signal_id for d in decisions if d.executed_signal_id]
+    if executed_ids:
+        notify_exit_executed(
+            session, executed_ids, env, get_push_sender(), get_email_sender(), get_settings().notify_email
+        )
+
+    if not decisions:
+        click.echo(f"No positions would have exited for {environment}.")
+        return
+
+    verb = "exited" if executed_ids else "would have exited (dry run — nothing sold)"
+    click.echo(f"{len(decisions)} position(s) {verb} for {environment}:")
+    for d in decisions:
+        held = f", held {d.hold_days}d" if d.hold_days is not None else ""
+        click.echo(f"  {d.instrument}: {d.exit_reason} @ {d.decision_price:.2f}{held}")
+
+
+@cli.command("check-config-versions")
+def check_config_versions():
+    """Reports strategies carrying more than one promoted config version under the same number
+    (#61). Reports only — it never renumbers, since the changelog exists to be traceable and
+    rewriting it is a human's decision."""
+    db.init_db()
+    session = next(db.get_session())
+
+    duplicates = duplicate_version_numbers(session)
+    if not duplicates:
+        click.echo("No duplicate promoted version numbers — config version history is clean.")
+        return
+
+    click.echo(f"{len(duplicates)} duplicated promoted version number(s):")
+    for row in duplicates:
+        click.echo(f"  {row['strategy_key']}: version {row['version_number']} promoted {row['count']} times")
+    click.echo(
+        "\nNothing was changed. Each Signal references its config version by id, so attribution is "
+        "intact; what a duplicate breaks is reading the changelog. Decide per strategy whether to "
+        "renumber or leave the history as it happened."
+    )
 
 
 if __name__ == "__main__":

@@ -53,6 +53,11 @@ class PositionSnapshot:
     # Volatility Harvester cap how many times it adds to a losing position (story 22's
     # "bounded by a max position size" reads as a fill-count cap here, not just a £ cap).
     add_count: int = 1
+    # ISO date the currently-open lot was opened, from its earliest filled buy. The exit layer
+    # measures time exits and the trailing stop's high-water mark from it (ADR-0018), and the
+    # dry-run audit reports hold duration from it. None only for a snapshot built without order
+    # history behind it.
+    entry_date: str | None = None
 
 
 @dataclass(frozen=True)
@@ -69,12 +74,18 @@ class ExitPlan:
     profit_target_pct: float | None = None
     stop_loss_pct: float | None = None
     time_exit_days: int | None = None
+    # Measured from the highest price reached since entry rather than from the entry price, so it
+    # ratchets up behind a winner (#57). Coexists with `stop_loss_pct`: a tight fixed stop cuts a
+    # bad entry fast while a wider trailing stop lets a good one run — different numbers doing
+    # different jobs, either able to fire.
+    trailing_stop_pct: float | None = None
 
     def as_dict(self) -> dict:
         return {
             "profit_target_pct": self.profit_target_pct,
             "stop_loss_pct": self.stop_loss_pct,
             "time_exit_days": self.time_exit_days,
+            "trailing_stop_pct": self.trailing_stop_pct,
         }
 
 
@@ -117,6 +128,19 @@ class Strategy(ABC):
         just this; a strategy needing an extra collaborator (e.g. Dip-Buyer's fundamentals
         provider) overrides this rather than forcing a special case into the generic call sites."""
         return cls(StrategyConfig(params=params))
+
+    @abstractmethod
+    def min_bars(self) -> int:
+        """How many daily bars this strategy needs before it can evaluate anything, derived from
+        its own parameters rather than hardcoded (#50).
+
+        The trading pass fetches enough history for the hungriest strategy in the roster. Declared
+        here rather than left implicit in each `generate_signals` guard because those guards fail
+        by silently skipping: a strategy given too little history produces nothing and looks
+        exactly like a strategy that had nothing to say. Value/Quality Dip-Buyer emitted nothing
+        for weeks that way, and Trend Follower opened positions whose only exit could never fire.
+        """
+        raise NotImplementedError
 
     @abstractmethod
     def generate_signals(
