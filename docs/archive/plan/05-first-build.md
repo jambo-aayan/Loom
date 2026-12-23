@@ -13,7 +13,7 @@ On `main` today the answer is no (R1–R5). No strategy work and no live trading
 | # | Change | Fixes | Decision needed first |
 |---|---|---|---|
 | S1 | Close the API: ADR-0017 (comes with the `vonwqj` merge) plus a password login on the Vercel site, checked before the proxy forwards | R1, R8 | **Agreed 2026-12-01** (Q6) |
-| S2 | Implement the [ADR-0014 amendment](../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it): `submitting` row first, `unknown` outcome, resolve by T212 id, flag the rest | R2, R3 | **Agreed 2026-12-01** (Q7) |
+| S2 | Implement the [ADR-0014 amendment](../../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it): `submitting` row first, `unknown` outcome, resolve by T212 id, flag the rest | R2, R3 | **Agreed 2026-12-01** (Q7) |
 | S3 | Exit enforcement on demo, in dry-run mode first, then live enforcement | R4 | Merge path agreed 2026-12-01 (Q1); when to switch to live is Q10 |
 | S4 | Value held positions at live prices across the whole `Environment` for sizing, exposure and daily loss | R5, R6 (valuation part) | Q8, Q9 |
 

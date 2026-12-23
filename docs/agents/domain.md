@@ -4,6 +4,7 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
+- **`docs/ARCHITECTURE.md`**: what is agreed, and what is built.
 - **`CONTEXT.md`** at the repo root.
 - **`docs/adr/`**: read ADRs that touch the area you're about to work in.
 
@@ -16,8 +17,12 @@ Single-context repo:
 ```
 /
 ├── CONTEXT.md
+├── docs/ARCHITECTURE.md
+├── docs/STRETCH.md
+├── docs/strategies/
 ├── docs/adr/
-└── src/
+├── backend/
+└── frontend/
 ```
 
 ## Use the glossary's vocabulary

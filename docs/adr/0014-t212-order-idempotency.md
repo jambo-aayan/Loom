@@ -52,7 +52,7 @@ eliminate, duplicate submissions, while adding code that looked like a real safe
 
 ## Amendment (2026-12-01): record the order before sending it
 
-**Agreed 2026-12-01** (planning review, `docs/plan/06-open-questions.md` Q7).
+**Agreed 2026-12-01** (planning review, `docs/archive/plan/06-open-questions.md` Q7).
 
 ### What was wrong with the decision above
 
@@ -86,4 +86,4 @@ leaves a real holding outside the strategy's `Book`.
 - New `Order` statuses: `submitting` and `unknown`. History, Performance and reconciliation must
   treat `unknown` as "may hold shares", not as "nothing happened".
 - `book_positions` and reconciliation must not file an `unknown` order's shares under `Manual`.
-- The first build slice (`docs/plan/05-first-build.md`, S2, tests T4 and T5) is how this is proven.
+- The first build slice (`docs/archive/plan/05-first-build.md`, S2, tests T4 and T5) is how this is proven.
