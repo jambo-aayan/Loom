@@ -62,23 +62,23 @@ These are the decisions on `main`. Each row gives the question in one line and l
 
 | ID | Question | Answer | Date | Landed in |
 |---|---|---|---|---|
-| ADR-0001 | Which stack? | [ADR-0001](../adr/0001-tech-stack.md) | 2026-09-07 | 03 |
-| ADR-0002 | Daemon or scheduled passes? | [ADR-0002](../adr/0002-scheduled-single-pass-runtime.md) | 2026-09-07 | 03 |
-| ADR-0003 | What does Loom store versus fetch from T212? | [ADR-0003](../adr/0003-own-audit-trail-plus-live-t212-as-ground-truth.md) | 2026-09-07 | 03 |
-| ADR-0004 | Single user or multi-tenant? | [ADR-0004](../adr/0004-single-user-v1-with-multi-tenancy-seams.md) | 2026-09-07 | 01, 03 (challenged: Q6) |
-| ADR-0005 | Default approval mode? | [ADR-0005](../adr/0005-manual-approval-by-default.md) | 2026-09-07 | 01, 03 |
-| ADR-0006 | Community SDK or own T212 client? | [ADR-0006](../adr/0006-custom-trading212-client.md) | 2026-09-07 | 03 |
-| ADR-0007 | Demo/live as phases or in parallel? | [ADR-0007](../adr/0007-demo-and-live-as-parallel-environments.md) | 2026-09-07 | 01, 03 |
-| ADR-0008 | Market-data provider? | [ADR-0008](../adr/0008-twelve-data-for-market-data.md) | 2026-09-07 | 03 (challenged: Q20) |
-| ADR-0009 | Strategy roster, confidence, Insight tiers? | [ADR-0009](../adr/0009-v1-strategy-roster.md) | 2026-09-07 | 01, 04 (challenged: Q11) |
-| ADR-0010 | How to attribute P&L per strategy? | [ADR-0010](../adr/0010-portfolio-attribution-books.md) | 2026-09-07 | 03, 04 (code drift: Q8) |
-| ADR-0011 | What gets logged and evaluated? | [ADR-0011](../adr/0011-evaluation-and-logging.md) | 2026-09-07 | 04 |
-| ADR-0012 | How does mobile and notification work? | [ADR-0012](../adr/0012-mobile-and-notifications.md) | 2026-09-07 | 04 |
-| ADR-0013 | Which providers for the research tier? | [ADR-0013](../adr/0013-dual-provider-insight-research.md) | 2026-09-07 | 04 |
-| ADR-0014 | How are duplicate orders prevented? | [ADR-0014](../adr/0014-t212-order-idempotency.md) | 2026-09-07 | 03 (code drift: Q7) |
-| ADR-0015 | How is realised P&L surfaced? | [ADR-0015](../adr/0015-live-trade-ledger.md) | 2026-09-07 | 04 |
-| ADR-0016 | What if there's no Anthropic key? | [ADR-0016](../adr/0016-screening-and-ask-fall-back-to-gemini.md) | 2026-09-09 | 03, 04 |
-| — | Where is it hosted? | [`docs/deployment.md`](../deployment.md) (not an ADR; Q17) | in use | 03 |
+| ADR-0001 | Which stack? | [ADR-0001](../../adr/0001-tech-stack.md) | 2026-09-07 | 03 |
+| ADR-0002 | Daemon or scheduled passes? | [ADR-0002](../../adr/0002-scheduled-single-pass-runtime.md) | 2026-09-07 | 03 |
+| ADR-0003 | What does Loom store versus fetch from T212? | [ADR-0003](../../adr/0003-own-audit-trail-plus-live-t212-as-ground-truth.md) | 2026-09-07 | 03 |
+| ADR-0004 | Single user or multi-tenant? | [ADR-0004](../../adr/0004-single-user-v1-with-multi-tenancy-seams.md) | 2026-09-07 | 01, 03 (challenged: Q6) |
+| ADR-0005 | Default approval mode? | [ADR-0005](../../adr/0005-manual-approval-by-default.md) | 2026-09-07 | 01, 03 |
+| ADR-0006 | Community SDK or own T212 client? | [ADR-0006](../../adr/0006-custom-trading212-client.md) | 2026-09-07 | 03 |
+| ADR-0007 | Demo/live as phases or in parallel? | [ADR-0007](../../adr/0007-demo-and-live-as-parallel-environments.md) | 2026-09-07 | 01, 03 |
+| ADR-0008 | Market-data provider? | [ADR-0008](../../adr/0008-twelve-data-for-market-data.md) | 2026-09-07 | 03 (challenged: Q20) |
+| ADR-0009 | Strategy roster, confidence, Insight tiers? | [ADR-0009](../../adr/0009-v1-strategy-roster.md) | 2026-09-07 | 01, 04 (challenged: Q11) |
+| ADR-0010 | How to attribute P&L per strategy? | [ADR-0010](../../adr/0010-portfolio-attribution-books.md) | 2026-09-07 | 03, 04 (code drift: Q8) |
+| ADR-0011 | What gets logged and evaluated? | [ADR-0011](../../adr/0011-evaluation-and-logging.md) | 2026-09-07 | 04 |
+| ADR-0012 | How does mobile and notification work? | [ADR-0012](../../adr/0012-mobile-and-notifications.md) | 2026-09-07 | 04 |
+| ADR-0013 | Which providers for the research tier? | [ADR-0013](../../adr/0013-dual-provider-insight-research.md) | 2026-09-07 | 04 |
+| ADR-0014 | How are duplicate orders prevented? | [ADR-0014](../../adr/0014-t212-order-idempotency.md) | 2026-09-07 | 03 (code drift: Q7) |
+| ADR-0015 | How is realised P&L surfaced? | [ADR-0015](../../adr/0015-live-trade-ledger.md) | 2026-09-07 | 04 |
+| ADR-0016 | What if there's no Anthropic key? | [ADR-0016](../../adr/0016-screening-and-ask-fall-back-to-gemini.md) | 2026-09-09 | 03, 04 |
+| — | Where is it hosted? | [`docs/deployment.md`](../../deployment.md) (not an ADR; Q17) | in use | 03 |
 
 ### Answered in review
 
@@ -86,7 +86,7 @@ These are the decisions on `main`. Each row gives the question in one line and l
 |---|---|---|---|---|
 | Q4 | Can Loom reach the live T212 account? | No. No live key is set (owner's statement, not re-checked). R1–R8 hit demo only, and each must be fixed before a live key goes in (Q19). | 2026-12-01 | 00 |
 | Q6 | How should the API be closed? | ADR-0017 from `vonwqj` (server-side key, Vercel proxy, fails closed, CORS narrowed) **plus** a password login on the Vercel site: an httpOnly same-origin session cookie, checked before the proxy forwards. Why: as built, the proxy adds the key to any request that reaches it, so ADR-0017 alone moves the open door from the Cloud Run URL to the Vercel URL. Same-origin also removes the cross-site cookie problem ADR-0017 had with option 3. ADR-0017's text gets an amendment when `vonwqj` merges. | 2026-12-01 | 00 R1, 03, 04 F10, 05 S1 |
-| Q7 | How is an order with an unknown outcome recorded? | Write the `Order` row first; never re-send; record `unknown`; resolve by T212 order id when there is one, otherwise flag it to the owner. | 2026-12-01 | [ADR-0014 amendment](../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it), 05 S2 |
+| Q7 | How is an order with an unknown outcome recorded? | Write the `Order` row first; never re-send; record `unknown`; resolve by T212 order id when there is one, otherwise flag it to the owner. | 2026-12-01 | [ADR-0014 amendment](../../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it), 05 S2 |
 | Q1 | Which line of work is canonical? | Merge `vonwqj` into `main` first, since it holds the safety code and tests. Then reconcile `v4`: bring its code across and fold in the decisions that still hold as ADRs (Q3). | 2026-12-01 | 00, 02 |
 | Q2 | Who keeps ADR-0017? | `vonwqj`'s "API authentication" keeps it. `v4`'s "data sources by market" gets the next free number when `v4` is reconciled. Follows from Q1. | 2026-12-01 | Q3 |
 

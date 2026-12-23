@@ -2,7 +2,7 @@
 
 Retrofit planning set for Loom, written 2026-12-01 from `main` at `b9e3396`. The app code on `main` has not changed since `76770a6` (2026-09-11). Inputs: `CONTEXT.md`, `BACKLOG.md`, `docs/adr/`, `docs/deployment.md`, open and closed issues on `jambo-aayan/Loom` (formerly `trader_bot_t212`), git history on `main` and on the two unmerged branches named below, and a read of the code.
 
-Decisions are not repeated here. They live in [`docs/adr/`](../adr/), and [06](06-open-questions.md#decision-log) links to each one.
+Decisions are not repeated here. They live in [`docs/adr/`](../../adr/), and [06](06-open-questions.md#decision-log) links to each one.
 
 ## Where it stands
 
@@ -13,7 +13,7 @@ Every item below is in the code on `main` today. **Q4, answered 2026-12-01 by th
 | ID | Risk | Evidence | What it could do | Tracked in |
 |---|---|---|---|---|
 | R1 | **The API is open to the internet with no authentication.** | No auth dependency in `backend/loom/api/`; `infra/gcp/setup.sh:141` deploys with `--allow-unauthenticated`; CORS is `allow_origins=["*"]` (`api/main.py:32`). The backend URL is in the public frontend bundle. | Anyone with the URL can turn on the live trading gate and the auto-trading gate, resume the kill switch, approve signals, set a strategy to `auto` or `live-enabled`, run a trading pass, or trigger the paid Sonnet research tier. | **Decided 2026-12-01 (Q6):** ADR-0017 from `vonwqj`, plus a password login on the Vercel site. As built, the branch's proxy adds the key for anyone who opens the site, so ADR-0017 alone only moves the hole. Not built yet: [05](05-first-build.md) S1. |
-| R2 | **An order whose response is lost can be sent a second time.** | `execute_signal` (`trading_pass.py`) writes the `Order` row only *after* `broker.submit_order` returns. If the call raises (timeout, dropped connection), the signal goes back to `pending_approval` with no `Order` row, so approving it again submits a new order. | A duplicate real order. This contradicts what ADR-0014 originally assumed. | **Decided 2026-12-01 (Q7):** [ADR-0014 amendment](../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it). Not built yet: 05 S2. |
+| R2 | **An order whose response is lost can be sent a second time.** | `execute_signal` (`trading_pass.py`) writes the `Order` row only *after* `broker.submit_order` returns. If the call raises (timeout, dropped connection), the signal goes back to `pending_approval` with no `Order` row, so approving it again submits a new order. | A duplicate real order. This contradicts what ADR-0014 originally assumed. | **Decided 2026-12-01 (Q7):** [ADR-0014 amendment](../../adr/0014-t212-order-idempotency.md#amendment-2026-12-01-record-the-order-before-sending-it). Not built yet: 05 S2. |
 | R3 | **Orders that don't fill straight away are recorded as failed.** | `t212_client.submit_order` polls up to 8 times, then maps anything except `FILLED` (including `NEW` and `PARTIALLY_FILLED`) to `failed`. | A market order placed outside exchange hours, or one that fills slowly, is logged as failed but can still fill at T212. The holding is then missing from the strategy's `Book`. Reconciliation later files it under `Manual`, and the strategy may buy the same instrument again. | **Decided 2026-12-01 (Q7)**, same amendment; Q13 still open. Not built yet: 05 S2. |
 | R4 | **Stops and targets need a human click, so nothing protects open positions unattended.** | Plan-based exits on `main` exist only inside three strategies' own signal generation. Those exit `Signal`s follow `Approval mode`, which is `manual` by default (ADR-0005), and they expire after 24h. Nothing else checks open positions. | A stop is only as fast as the next time someone approves it. An exit left unapproved expires. | Q10. Built in dry-run mode on `vonwqj` (#49), which is now the branch to merge (Q1). |
 | R5 | **Sizing and exposure checks use the wrong numbers.** | `execute_signal` values *every* held position at the *current signal's* `reference_price` (`trading_pass.py`, `account_value = ...`; also `risk.py:58`). Exposure counts only the strategy's own `Book`, not the whole `Environment` that ADR-0010 requires. Cash is read once per pass and reused for every auto-approved signal. `reference_price` can be up to 24h old when an approval is made (BACKLOG). | Position caps and the 90% exposure cap can be wrong in either direction. Several auto-approved signals in one pass can spend the same cash. The pounds spent can drift from the intended amount. | Q8 |
@@ -30,7 +30,7 @@ Every item below is in the code on `main` today. **Q4, answered 2026-12-01 by th
 - Evaluation metrics, benchmark, correlation, and drill-down by instrument and sector (#37, #38).
 - `Manual` Book reconciliation (`loom reconcile`), position commentary, the "ask" feature, and the research tier. Code and tests exist, but issues #43, #44, #45 and #48 are still open (Q16).
 - Insight screening, running on Gemini because no Anthropic key is set (ADR-0016).
-- Deploy: backend to Cloud Run through GitHub Actions on pushes to `main`; frontend on Vercel; Neon database ([`docs/deployment.md`](../deployment.md)).
+- Deploy: backend to Cloud Run through GitHub Actions on pushes to `main`; frontend on Vercel; Neon database ([`docs/deployment.md`](../../deployment.md)).
 
 ### Half-done
 
@@ -74,12 +74,12 @@ Q1, Q2, Q4, Q6 and Q7 were decided on 2026-12-01 ([06 decision log](06-open-ques
 
 Other sources of truth (linked to, not copied):
 
-- **Glossary:** [`CONTEXT.md`](../../CONTEXT.md). Every capitalised domain term in these docs (`Signal`, `Book`, `Exit plan`, and so on) is defined there.
-- **Decision log:** [`docs/adr/`](../adr/).
-- **Parked ideas:** [`BACKLOG.md`](../../BACKLOG.md).
+- **Glossary:** [`CONTEXT.md`](../../../CONTEXT.md). Every capitalised domain term in these docs (`Signal`, `Book`, `Exit plan`, and so on) is defined there.
+- **Decision log:** [`docs/adr/`](../../adr/).
+- **Parked ideas:** [`BACKLOG.md`](../BACKLOG.md).
 - **Product spec:** issue [#1](https://github.com/jambo-aayan/Loom/issues/1), with user stories numbered 1–78.
-- **Deployment:** [`docs/deployment.md`](../deployment.md).
-- **UI design:** [`design/HANDOVER.md`](../../design/HANDOVER.md), `design/canvas/` and `design/prototype/`.
+- **Deployment:** [`docs/deployment.md`](../../deployment.md).
+- **UI design:** [`design/HANDOVER.md`](../../../design/HANDOVER.md), `design/canvas/` and `design/prototype/`.
 
 ## Rules for this set
 
@@ -93,6 +93,6 @@ Other sources of truth (linked to, not copied):
 ## How we work
 
 - Solo project. The owner is Aayan. Reviews are short decision sessions: go through the 06 questions that block the next phase, then update the docs (skill: `project-doc-set`, steps 4–5).
-- Work moves from an issue on `jambo-aayan/Loom`, to a branch, to `main`, which deploys. The issue tracker conventions are in [`docs/agents/issue-tracker.md`](../agents/issue-tracker.md).
+- Work moves from an issue on `jambo-aayan/Loom`, to a branch, to `main`, which deploys. The issue tracker conventions are in [`docs/agents/issue-tracker.md`](../../agents/issue-tracker.md).
 - When the build changes a decision, the ADR changes first, then these docs.
 - Real money: no agent enables the live trading gate, points a job at `live`, or sets a strategy to `auto` or `live-enabled`. The owner does these by hand. *(This restates a working rule written on the `v4` branch; status Proposed until Q3.)*
