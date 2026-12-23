@@ -92,6 +92,15 @@ The exact numbers are [still open](STRETCH.md#open-questions).
 
 What's undecided about these is in the [open questions](STRETCH.md#open-questions).
 
+## How Loom proves itself
+
+- **Pass marks first:** what a strategy must achieve before real money is set before it starts on demo, so a lucky streak can't change the rules afterwards.
+- **Skill or luck score:** each strategy shows whether it has enough results to be trusted yet.
+- **The ones it let go:** Loom follows the trades a strategy wanted but a rule blocked, to show whether the rules are helping or costing money.
+- **Hunches:** Aayan logs an idea of their own, Loom follows it with pretend money, and shows how it turned out. Hunches are kept apart from every strategy's results.
+
+The pass marks themselves are [drafts](STRETCH.md#the-pass-marks-for-each-strategy), not agreed.
+
 ## Where the build stands
 
 | Part | Today |
@@ -102,6 +111,8 @@ What's undecided about these is in the [open questions](STRETCH.md#open-question
 | The strategy's own reason for a trade | Partly: worked out, but not saved |
 | Suggestions that expire | Partly: built at 24 hours for every strategy. A different time for each strategy isn't built |
 | Price checked again on approval | Not built |
+| Following trades that a rule blocked | Not built. Only trades Aayan turned down or let expire are followed |
+| Skill or luck score, and hunches | Not built |
 | Comparison with an index fund | Built, per strategy and overall |
 | Confidence figure | Built, from backtest results. Its known weakness is in [STRETCH.md](STRETCH.md#open-questions) |
 | Loss limit that pauses buys but still allows sells | Partly: a daily limit is built, but it is faulty (R6) and stops sells too |

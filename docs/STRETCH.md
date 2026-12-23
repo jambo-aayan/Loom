@@ -28,19 +28,12 @@ To add an idea, copy this:
 - **Open question:** do these shares look right? The live amount is left until a strategy is close to promotion.
 - **Touches:** all strategies, the budget.
 
-### What a strategy must prove before real money
-- **Idea:** set the pass marks before a strategy starts on demo: a minimum time, a number of trades, a result after costs and a largest fall. Each strategy file has a draft.
-- **Why:** a lucky streak can't change the rules afterwards.
+### The pass marks for each strategy
+- **Idea:** each strategy file has a draft: a minimum time, a number of trades, a result after costs and a largest fall.
+- **Why:** setting them before demo starts is [agreed](ARCHITECTURE.md#how-loom-proves-itself), but the numbers aren't.
 - **Status:** ready for Aayan to decide.
 - **Open question:** are the drafts right? The slow strategies trade too rarely for demo to prove they make money, so they also need a test on past prices.
 - **Touches:** all strategies, "demo first".
-
-### A skill or luck score
-- **Idea:** show how likely it is that a strategy's results come from its rules and not from chance, and roughly how many more trades would settle it.
-- **Why:** a few good weeks can look like proof. This could be one of the [pass marks](#what-a-strategy-must-prove-before-real-money).
-- **Status:** new.
-- **Open question:** what score is good enough? Prototype A uses 90%. The slow strategies trade too rarely to get a useful score.
-- **Touches:** all strategies, the results page.
 
 ### Opening access in steps
 - **Idea:** Loom starts with its own budget, then manages some of Aayan's shares stock by stock, then the whole portfolio except any stock switched off. Only Aayan moves it to the next step.
@@ -91,20 +84,6 @@ To add an idea, copy this:
 - **Open question:** how should it treat prices that jump past a stop, and should it include shares Aayan bought as well as Loom's?
 - **Touches:** the results page, risk limits. It changes no trades.
 
-### Hunches
-- **Idea:** Aayan logs a stock they have a feeling about, Loom follows it with pretend money, and shows how it turned out.
-- **Why:** a tip can be tested without buying it, and Aayan learns how good their hunches are.
-- **Status:** new.
-- **Open question:** how long is a hunch followed, and should Loom give a second opinion when it is logged?
-- **Touches:** none. It stays separate from every strategy's results.
-
-### The ones it let go
-- **Idea:** list the trades a strategy wanted but a rule blocked, grouped by reason, with what each would have made or lost after costs.
-- **Why:** it shows whether Loom's rules are helping or costing money. Loom already works out how trades Aayan turned down would have gone, so this would extend that to blocked ones.
-- **Status:** new.
-- **Open question:** how many blocked trades are needed before they say anything about a rule? A few winners shouldn't loosen a limit.
-- **Touches:** the results page, limits, [the fee check](ARCHITECTURE.md#principles).
-
 ### Your time
 - **Idea:** show how many minutes a week Aayan spends supervising Loom.
 - **Why:** it should fall as Aayan trusts Loom more.
@@ -152,6 +131,9 @@ The numbers in brackets are from the [archived list](archive/plan/06-open-questi
 | How should the missed-run alert arrive: phone, email or both? | The alert is agreed, but not the channel |
 | When Aayan sells shares in a stock Loom also holds, do the exit plans keep running while Loom waits for an answer? | Selling could touch the wrong shares, but stopping leaves Loom's unprotected |
 | Does Loom ask after every such sale, or only when fewer shares are left than its own record says? | Asking only then would mean fewer questions |
+| What skill or luck score is good enough, and should it be one of the pass marks? | Prototype A uses 90%. The slow strategies trade too rarely to get a useful score |
+| How many blocked trades are needed before they say anything about a rule? | A few winners shouldn't loosen a limit |
+| How long is a hunch followed, and does Loom give a second opinion when it's logged? | Hunches are agreed, but not the details |
 | If Aayan closes the keep-or-remove question for a stock's exit plans without choosing, do the plans stay? | Suggested answer: yes, because that keeps the shares protected |
 | What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
 | When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |
