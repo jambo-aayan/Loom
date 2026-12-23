@@ -95,8 +95,22 @@ To add an idea, copy this:
 - **Idea:** connect with a key that can look but not trade, so the research bot can watch Aayan's shares.
 - **Why:** useful advice with no risk of a wrong order.
 - **Status:** exploring.
-- **Open question:** does Trading 212 allow such a key? A login and a separate place for the key must come first.
+- **Open question:** does Trading 212 allow such a key? Its help page says permissions are chosen when a key is created, and a forum reply (not confirmed as staff) says the trading ones can be unticked. Check the list in the app. A login and a separate place for the key must come first. With this key, Aayan would place any suggested sale in Trading 212.
 - **Touches:** Research bot, R1.
+
+### Rules for Loom's budget
+- **Idea:** Loom spends no more than the smaller of its own cash and the account's free cash. Losses are never topped up automatically. Buying pauses if Loom's value falls 15% below its budget, or if its records don't match Trading 212's.
+- **Why:** the budget is the most Loom can lose, and a small problem can't grow.
+- **Status:** ready for Aayan to decide.
+- **Open question:** is 15% right? It comes from the v4 plan.
+- **Touches:** the budget, "Aayan's own money is safe".
+
+### When Aayan sells shares Loom also holds
+- **Idea:** if Aayan sells in Trading 212 and the total falls below what Loom's record holds, Loom stops trading that stock and asks whose shares were sold.
+- **Why:** Trading 212 shows one combined position, so Loom can't tell by itself.
+- **Status:** new.
+- **Open question:** what happens to the exit plans while Loom waits for an answer?
+- **Touches:** Aayan's own shares, exits.
 
 ### A separate Trading 212 account for Loom
 - **Idea:** Loom trades in its own Invest account, away from the ISA.
