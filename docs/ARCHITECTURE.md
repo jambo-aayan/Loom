@@ -96,7 +96,7 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 
 ## Known faults
 
-Each of these must be fixed before a real-money key is added. The IDs and evidence come from the [archived review](archive/plan/00-index.md).
+Each of these must be fixed before a real-money key is added. The evidence for R1 to R8 is in the [archived review](archive/plan/00-index.md).
 
 | ID | Fault | Where it stands |
 |---|---|---|
@@ -108,6 +108,7 @@ Each of these must be fixed before a real-money key is added. The IDs and eviden
 | R6 | The daily loss limit misses losses on shares still held, and can trigger by mistake | Open |
 | R7 | The stop button in the app covers demo only | Open |
 | R8 | Paid AI calls can be made without a login | Closes with R1 |
+| R9 | When Aayan and Loom hold the same stock, Aayan's shares get Trading 212's combined average price, so the profit shown for them is wrong (`backend/loom/reconciliation.py`) | Open |
 
 ## How it is put together
 
