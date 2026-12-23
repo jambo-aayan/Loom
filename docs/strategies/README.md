@@ -15,9 +15,9 @@ One file per strategy. Each says what the strategy is for, how it buys and sells
 ## Rules for all of them
 
 - Start on demo, and move to real money only once proven.
-- Count profit after fees.
+- Count profit after fees, and skip a trade whose likely profit doesn't clearly beat them.
 - Show confidence, reason, size and planned exit on every suggestion.
 - Draft: before promotion, 4 weeks with no missed exits, duplicate orders or trades outside the budget.
 - Draft: changing a buy or sell rule restarts the demo test. The old version is kept for comparison.
 
-How the money is split is [still open](../STRETCH.md#how-the-money-is-split).
+Aayan sets how the money is split between them in Settings. The starting values are in [ARCHITECTURE.md](../ARCHITECTURE.md#protecting-the-money).
