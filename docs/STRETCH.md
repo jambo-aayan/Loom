@@ -87,8 +87,8 @@ To add an idea, copy this:
 ### Build order
 - **Idea:** start with approving by notification, then Leaders, Ballast, Quick wins and Keepers, with the research bot recording forecasts in the background.
 - **Why:** every strategy relies on approvals, and Leaders is simple to check.
-- **Status:** exploring.
-- **Open question:** is this the right order? Versions and milestones come later.
+- **Status:** exploring. Aayan isn't sure yet (23 December), so it's decided after the map of what's in the code, and before any tickets.
+- **Open question:** is this the right order, and should Quick wins come earlier? Versions and milestones come later.
 - **Touches:** all strategies.
 
 ## Parked
