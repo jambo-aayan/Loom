@@ -1,4 +1,8 @@
-# Issue tracker: GitHub
+# Issue tracker
+
+**Tickets are moving to Linear.** Aayan chose Linear on 23 December 2026, and it will be set up once the ideas have settled. Until then, don't create anything in Linear, and create a GitHub issue only when Aayan asks. Ideas go in `docs/STRETCH.md`.
+
+The rest of this file covers the existing GitHub issues.
 
 Issues and specs for this repo live as GitHub issues on `jambo-aayan/Loom` (renamed from `trader_bot_t212`).
 

@@ -1,0 +1,159 @@
+# Loom: stretch
+
+In short:
+
+- Ideas, options and open questions. Nothing here is agreed, and nothing is built from this file.
+- Anyone can add to it freely. Every idea goes in the day it comes up.
+- When Aayan says "let's do it", the idea moves to [ARCHITECTURE.md](ARCHITECTURE.md) and gets a spec.
+
+**Status** is one of: new, exploring, ready for Aayan to decide, or parked.
+
+To add an idea, copy this:
+
+```
+### Short name
+- **Idea:** one sentence.
+- **Why:** what it would improve.
+- **Status:** new.
+- **Open question:** what we don't know yet.
+- **Touches:** which strategy or safety rule it would change.
+```
+
+## Ideas in play
+
+### Letting the research bot suggest trades
+- **Idea:** let the bot suggest trades inside its own small share, with Aayan approving every one, and never on auto.
+- **Why:** the bot is one of the five strategies, but today's rule is that AI only advises.
+- **Status:** ready for Aayan to decide.
+- **Open question:** is Aayan happy to change the rule this way? The bot still couldn't change another strategy's confidence, size or approvals.
+- **Touches:** the "AI only advises" principle, Research bot.
+
+### How the money is split
+- **Idea:** give each strategy a fixed share, with some cash kept free. The draft is Leaders 30%, Ballast 30%, Keepers 15%, Quick wins 10%, Research bot 5% and cash 10%.
+- **Why:** the riskier strategies can't take more than their share.
+- **Status:** ready for Aayan to decide.
+- **Open question:** do these shares look right? The live amount is left until a strategy is close to promotion.
+- **Touches:** all strategies, the budget.
+
+### What a strategy must prove before real money
+- **Idea:** set the pass marks before a strategy starts on demo: a minimum time, a number of trades, a result after costs and a largest fall. Each strategy file has a draft.
+- **Why:** a lucky streak can't change the rules afterwards.
+- **Status:** ready for Aayan to decide.
+- **Open question:** are the drafts right? The slow strategies trade too rarely for demo to prove they make money, so they also need a test on past prices.
+- **Touches:** all strategies, "demo first".
+
+### Approving a buy also approves its exit
+- **Idea:** one approval covers the buy and its stop. Loom places the stop with Trading 212 straight after the buy.
+- **Why:** the shares are protected even when Aayan is asleep or the phone is off.
+- **Status:** ready for Aayan to decide.
+- **Open question:** does Trading 212 count this as automated trading?
+- **Touches:** exits, approvals.
+
+### Opening access in steps
+- **Idea:** Loom starts with its own budget, then manages some of Aayan's shares stock by stock, then the whole portfolio except any stock switched off. Only Aayan moves it to the next step.
+- **Why:** trust grows with evidence.
+- **Status:** exploring.
+- **Open question:** what record is good enough for each step?
+- **Touches:** access, Aayan's own shares.
+
+### When two settings disagree
+- **Idea:** the stricter setting wins. A stock on auto still needs approval when the trade comes from the research bot or a newly promoted strategy. Closing the exit-plan question without choosing keeps the plans.
+- **Why:** a slip never makes Loom less careful.
+- **Status:** ready for Aayan to decide.
+- **Open question:** any case where the looser setting should win?
+- **Touches:** access, approvals.
+
+### Lowering the limit below what Loom holds
+- **Idea:** Loom stops buying until it is back under the limit, and doesn't sell in a hurry to get there.
+- **Why:** avoids forced sales at bad prices.
+- **Status:** ready for Aayan to decide.
+- **Open question:** none yet.
+- **Touches:** access.
+
+### Loss limits that pause buying but keep selling
+- **Idea:** hitting a loss limit, daily or weekly, stops new buys only. Stopping everything, sells included, stays a manual emergency button.
+- **Why:** today's stop button blocks sells too, which leaves shares unprotected in a falling market.
+- **Status:** exploring.
+- **Open question:** what size of loss should trigger it?
+- **Touches:** the stop button, R6, R7.
+
+### Alert when Loom goes quiet
+- **Idea:** each scheduled run reports in, and Aayan gets an alert when one is missed.
+- **Why:** if the server or Trading 212 goes down, someone finds out.
+- **Status:** new.
+- **Open question:** which channel?
+- **Touches:** scheduled jobs. The duplicate-order fault (R2) is separate and already agreed.
+
+### A different expiry for each strategy
+- **Idea:** a Quick wins suggestion expires sooner than a Leaders one, and Loom checks the price again on approval, cancelling if it has moved too far.
+- **Why:** a buy can't be approved at yesterday's price.
+- **Status:** new.
+- **Open question:** how long for each, and how far is too far?
+- **Touches:** suggestions, approvals.
+
+### View-only connection to the real account
+- **Idea:** connect with a key that can look but not trade, so the research bot can watch Aayan's shares.
+- **Why:** useful advice with no risk of a wrong order.
+- **Status:** exploring.
+- **Open question:** does Trading 212 allow such a key? A login and a separate place for the key must come first.
+- **Touches:** Research bot, R1.
+
+### A separate Trading 212 account for Loom
+- **Idea:** Loom trades in its own Invest account, away from the ISA.
+- **Why:** the ISA is out of reach of any bug.
+- **Status:** exploring.
+- **Open question:** gains there can be taxed, and Loom couldn't manage shares in the ISA.
+- **Touches:** the budget, access.
+
+### Settings for a single stock
+- **Idea:** override size and results-date avoidance for one stock, never beyond the shared limits.
+- **Why:** some stocks need more care.
+- **Status:** exploring.
+- **Open question:** buy and sell rules would stay per strategy, because one stock makes too few trades to learn from. Does that suit Aayan?
+- **Touches:** settings, all strategies.
+
+### Build order
+- **Idea:** start with approving by notification, then Leaders, Ballast, Quick wins and Keepers, with the research bot recording forecasts in the background.
+- **Why:** every strategy relies on approvals, and Leaders is simple to check.
+- **Status:** exploring.
+- **Open question:** is this the right order? Versions and milestones come later.
+- **Touches:** all strategies.
+
+## Parked
+
+| Idea | Why it waits |
+|---|---|
+| Tuning strategy settings in the app, with a backtest | Backtesting can wait. See the backtest question below |
+| Strategies that tune themselves | Needs a long record of real trades first |
+| Moving a strategy to real money automatically | Clashes with "only Aayan switches it on" |
+| Avoiding results dates in every strategy | Needs a source of results dates |
+| Limit on suggestions per day, for all strategies | Needed before the list of stocks grows |
+| Size that adapts to risk or confidence | Fix the sizing faults first (R5) |
+| Showing each strategy as a Trading 212 Pie | That part of the Trading 212 API is not dependable |
+| Telegram alerts | Phone and email come first |
+| Buttons on iPhone notifications | Needs a test on a real iPhone |
+| Paid price data | Only if the free sources hold Loom back |
+| Automated browser tests | Once the new front end settles |
+| Other users, sign-up and a landing page | Loom is for one person |
+
+## Open questions
+
+The numbers in brackets are from the [archived list](archive/plan/06-open-questions.md), which has more detail.
+
+| Question | Why it matters |
+|---|---|
+| Does Trading 212 accept trades that Loom suggests and Aayan approves, and automatic exits? | Needs a written answer before real money |
+| What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
+| When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |
+| What should trade size and exposure be measured against until the budget exists? (Q8) | Closes R5 |
+| How should the daily loss limit value shares, and recover from a bad first reading? (Q9) | Closes R6 |
+| Should Loom refuse to trade outside market hours? (Q13) | Orders placed overnight feed R3 |
+| Which source should UK prices come from? (Q20) | They most likely come from Yahoo, which was meant to be a backup |
+| Fix the backtest, or hide it? (Q21) | It flatters results, and the confidence figures come from it |
+| Is what's deployed the same as `main`? (Q5) | Safe merging of PR 62 |
+| Which job schedule is the intended one, and in which time zone? (Q14) | It was changed by hand |
+| Should real email and phone notifications be set up? (Q15) | Alerts may not be arriving |
+| Should the logs keep full order details? (Q27) | Privacy, before real money |
+| Is the paid Claude research still wanted? (Q22) | It has no key today |
+| Which risk limits should show in Settings? (Q23) | None show today |
+| What was Aayan's forgotten "one more thing"? (Q25) | It might matter |
