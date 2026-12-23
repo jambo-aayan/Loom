@@ -42,6 +42,13 @@ To add an idea, copy this:
 - **Open question:** are the drafts right? The slow strategies trade too rarely for demo to prove they make money, so they also need a test on past prices.
 - **Touches:** all strategies, "demo first".
 
+### A skill or luck score
+- **Idea:** show how likely it is that a strategy's results come from its rules and not from chance, and roughly how many more trades would settle it.
+- **Why:** a few good weeks can look like proof. This could be one of the [pass marks](#what-a-strategy-must-prove-before-real-money).
+- **Status:** new.
+- **Open question:** what score is good enough? Prototype A uses 90%. The slow strategies trade too rarely to get a useful score.
+- **Touches:** all strategies, the results page.
+
 ### Approving a buy also approves its exit
 - **Idea:** one approval covers the buy and its stop. Loom places the stop with Trading 212 straight after the buy.
 - **Why:** the shares are protected even when Aayan is asleep or the phone is off.
@@ -56,12 +63,33 @@ To add an idea, copy this:
 - **Open question:** what record is good enough for each step?
 - **Touches:** access, Aayan's own shares.
 
+### Trust earned in steps
+- **Idea:** each strategy starts by asking every time, then makes small trades alone, then asks Aayan to let it do more. [Opening access in steps](#opening-access-in-steps) is about which money and shares Loom can use. This is about how much it does without asking.
+- **Why:** Aayan answers fewer questions as a strategy earns it, and a mistake early on stays small.
+- **Status:** new.
+- **Open question:** how small is small, and what earns each step? Trading alone also waits on what Trading 212 allows, and the research bot would stay on asking.
+- **Touches:** approvals, all strategies, "only Aayan switches it on".
+
+### Permission that runs out
+- **Idea:** Aayan lets Loom trade until a set date. If it isn't renewed, Loom stops buying but still runs the exits on what it holds.
+- **Why:** Loom never keeps buying for months because nobody looked.
+- **Status:** new.
+- **Open question:** how long should it last, and is it one date for all of Loom or one per strategy?
+- **Touches:** access, exits. It needs the same "stop buying, keep selling" switch as [the loss limits](#loss-limits-that-pause-buying-but-keep-selling).
+
 ### When two settings disagree
 - **Idea:** the stricter setting wins. A stock on auto still needs approval when the trade comes from the research bot or a newly promoted strategy. Closing the exit-plan question without choosing keeps the plans.
 - **Why:** a slip never makes Loom less careful.
 - **Status:** ready for Aayan to decide.
 - **Open question:** any case where the looser setting should win?
 - **Touches:** access, approvals.
+
+### Extra confirmation for more freedom
+- **Idea:** a change that makes Loom more careful applies at once. A change that gives it more freedom, such as a higher limit or auto, needs a second confirmation. This goes with [the stricter setting winning](#when-two-settings-disagree).
+- **Why:** a mistaken tap on a phone can't loosen a limit.
+- **Status:** new.
+- **Open question:** which settings count as more freedom, and is a second tap enough?
+- **Touches:** settings, access, approvals.
 
 ### Lowering the limit below what Loom holds
 - **Idea:** Loom stops buying until it is back under the limit, and doesn't sell in a hurry to get there.
@@ -90,6 +118,13 @@ To add an idea, copy this:
 - **Status:** new.
 - **Open question:** how long for each, and how far is too far?
 - **Touches:** suggestions, approvals.
+
+### A fee check before every trade
+- **Idea:** Loom compares the likely profit with the full cost of buying and selling, and skips the trade if the profit doesn't clearly beat it.
+- **Why:** small trades can win often and still lose money after costs. It matters most for [Quick wins](strategies/quick-wins.md), whose draft already asks for a target of three times the costs.
+- **Status:** new.
+- **Open question:** should every strategy have the same margin? Loom counts no fees today, so that comes first.
+- **Touches:** all strategies, above all Quick wins.
 
 ### View-only connection to the real account
 - **Idea:** connect with a key that can look but not trade, so the research bot can watch Aayan's shares.
@@ -125,6 +160,34 @@ To add an idea, copy this:
 - **Status:** exploring.
 - **Open question:** buy and sell rules would stay per strategy, because one stock makes too few trades to learn from. Does that suit Aayan?
 - **Touches:** settings, all strategies.
+
+### A bad week test
+- **Idea:** pick a market drop, such as 10%, and see what it would do to the shares, the stops and the cash.
+- **Why:** Aayan sees the size of a bad week before it happens, and can lower the risk in time.
+- **Status:** new.
+- **Open question:** how should it treat prices that jump past a stop, and should it include shares Aayan bought as well as Loom's?
+- **Touches:** the results page, risk limits. It changes no trades.
+
+### Hunches
+- **Idea:** Aayan logs a stock they have a feeling about, Loom follows it with pretend money, and shows how it turned out.
+- **Why:** a tip can be tested without buying it, and Aayan learns how good their hunches are.
+- **Status:** new.
+- **Open question:** how long is a hunch followed, and should Loom give a second opinion when it is logged?
+- **Touches:** none. It stays separate from every strategy's results.
+
+### The ones it let go
+- **Idea:** list the trades a strategy wanted but a rule blocked, grouped by reason, with what each would have made or lost after costs.
+- **Why:** it shows whether Loom's rules are helping or costing money. Loom already works out how trades Aayan turned down would have gone, so this would extend that to blocked ones.
+- **Status:** new.
+- **Open question:** how many blocked trades are needed before they say anything about a rule? A few winners shouldn't loosen a limit.
+- **Touches:** the results page, limits, [the fee check](#a-fee-check-before-every-trade).
+
+### Your time
+- **Idea:** show how many minutes a week Aayan spends supervising Loom.
+- **Why:** it should fall as Aayan trusts Loom more.
+- **Status:** new. Low priority, because Aayan isn't very keen on it.
+- **Open question:** is it worth having at all, and how would the minutes be measured?
+- **Touches:** the results page only.
 
 ### Build order
 - **Idea:** start with approving by notification, then Leaders, Ballast, Quick wins and Keepers, with the research bot recording forecasts in the background.
