@@ -25,7 +25,9 @@ Make money through efficient trades, eventually with little supervision.
 | Approval by default | A trade needs Aayan's approval unless Aayan has set it to auto |
 | Always clear whose shares are whose | The app shows shares Loom bought apart from shares Aayan bought, even in the same stock |
 | Nothing is forgotten | Every suggestion is kept, including rejected and expired ones, and followed to see what would have happened |
-| AI only advises | AI output can't place a trade or change a strategy's decision. The research bot may need a change to this rule, which is [still open](STRETCH.md#letting-the-research-bot-suggest-trades) |
+| Trust is earned in steps | A strategy starts by asking every time, then makes small trades alone. It only moves up a step when Aayan says so |
+| The stricter setting wins | When two settings disagree, Loom follows the more careful one |
+| AI only advises, with one exception | AI output can't place a trade or change a strategy's decision. The exception is the research bot, which can suggest trades from its own small share of the money. Aayan approves every one, and it never runs on auto |
 
 ## The five strategies
 
@@ -54,7 +56,7 @@ flowchart LR
 ```
 
 1. A strategy suggests a trade, with a confidence figure, the reason, the size and the planned exit.
-2. Aayan approves or rejects it. A suggestion that isn't answered expires.
+2. Aayan approves or rejects it. A suggestion that isn't answered expires. Approving a buy also approves its stop, so the shares are protected while Aayan is asleep. This still needs Trading 212 to confirm it's allowed.
 3. Loom checks the stop button, the real-money gate and the risk limits just before it sends any order.
 4. Trading 212 fills the order. Loom records it under the strategy that made it.
 5. The position is sold at its target, its stop or its time limit.
@@ -67,6 +69,8 @@ Aayan controls access at two levels, and a trade needs both to allow it.
 
 - **Whole portfolio:** how much Loom can use, from a small portion to all of it.
 - **Each stock:** Loom on or off. Off means no buying and no selling, just holding. When it's on, a second switch chooses approval or auto.
+
+Auto on a stock doesn't override a more careful setting. A trade from the research bot, or from a strategy that still asks every time, needs approval even when the stock is on auto.
 
 Turning Loom off for a stock that has exit plans asks Aayan whether to keep or remove them.
 
@@ -91,6 +95,8 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 | Fees counted in profit | Not built. A design exists on the September branch |
 | A fixed budget for Loom | Not built. Trades are sized from all the cash in the connected account |
 | Portfolio limit and per-stock switches | Not built |
+| One approval for a buy and its stop | Not built. Waits for Trading 212's answer |
+| Trust steps for each strategy | Not built. What counts as a small trade, and what earns each step, are [still open](STRETCH.md#open-questions) |
 | Shares shown as Loom's or Aayan's | Partly: Loom keeps a separate record per strategy and counts the rest as Aayan's, but R3 can mix them up |
 | The new front end | Prototypes only |
 

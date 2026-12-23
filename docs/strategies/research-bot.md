@@ -4,7 +4,9 @@
 
 It also watches the shares Aayan bought and may suggest trades in them. Nothing is sold unless Aayan approves that exact trade, and those suggestions are scored separately.
 
-**Status:** not built. Letting it suggest trades needs a change to the "AI only advises" rule, which is [still open](../STRETCH.md#letting-the-research-bot-suggest-trades). Everything below is a draft to test.
+**Approval (agreed):** it can suggest trades from its own small share of the money. Aayan approves every one, and it never runs on auto. The size of the share is [still open](../STRETCH.md#how-the-money-is-split).
+
+**Status:** not built. Everything below is a draft to test.
 
 ## How it would work
 

@@ -21,13 +21,6 @@ To add an idea, copy this:
 
 ## Ideas in play
 
-### Letting the research bot suggest trades
-- **Idea:** let the bot suggest trades inside its own small share, with Aayan approving every one, and never on auto.
-- **Why:** the bot is one of the five strategies, but today's rule is that AI only advises.
-- **Status:** ready for Aayan to decide.
-- **Open question:** is Aayan happy to change the rule this way? The bot still couldn't change another strategy's confidence, size or approvals.
-- **Touches:** the "AI only advises" principle, Research bot.
-
 ### How the money is split
 - **Idea:** give each strategy a fixed share, with some cash kept free. The draft is Leaders 30%, Ballast 30%, Keepers 15%, Quick wins 10%, Research bot 5% and cash 10%.
 - **Why:** the riskier strategies can't take more than their share.
@@ -49,26 +42,12 @@ To add an idea, copy this:
 - **Open question:** what score is good enough? Prototype A uses 90%. The slow strategies trade too rarely to get a useful score.
 - **Touches:** all strategies, the results page.
 
-### Approving a buy also approves its exit
-- **Idea:** one approval covers the buy and its stop. Loom places the stop with Trading 212 straight after the buy.
-- **Why:** the shares are protected even when Aayan is asleep or the phone is off.
-- **Status:** ready for Aayan to decide.
-- **Open question:** does Trading 212 count this as automated trading?
-- **Touches:** exits, approvals.
-
 ### Opening access in steps
 - **Idea:** Loom starts with its own budget, then manages some of Aayan's shares stock by stock, then the whole portfolio except any stock switched off. Only Aayan moves it to the next step.
 - **Why:** trust grows with evidence.
 - **Status:** exploring.
 - **Open question:** what record is good enough for each step?
 - **Touches:** access, Aayan's own shares.
-
-### Trust earned in steps
-- **Idea:** each strategy starts by asking every time, then makes small trades alone, then asks Aayan to let it do more. [Opening access in steps](#opening-access-in-steps) is about which money and shares Loom can use. This is about how much it does without asking.
-- **Why:** Aayan answers fewer questions as a strategy earns it, and a mistake early on stays small.
-- **Status:** new.
-- **Open question:** how small is small, and what earns each step? Trading alone also waits on what Trading 212 allows, and the research bot would stay on asking.
-- **Touches:** approvals, all strategies, "only Aayan switches it on".
 
 ### Permission that runs out
 - **Idea:** Aayan lets Loom trade until a set date. If it isn't renewed, Loom stops buying but still runs the exits on what it holds.
@@ -77,15 +56,8 @@ To add an idea, copy this:
 - **Open question:** how long should it last, and is it one date for all of Loom or one per strategy?
 - **Touches:** access, exits. It needs the same "stop buying, keep selling" switch as [the loss limits](#loss-limits-that-pause-buying-but-keep-selling).
 
-### When two settings disagree
-- **Idea:** the stricter setting wins. A stock on auto still needs approval when the trade comes from the research bot or a newly promoted strategy. Closing the exit-plan question without choosing keeps the plans.
-- **Why:** a slip never makes Loom less careful.
-- **Status:** ready for Aayan to decide.
-- **Open question:** any case where the looser setting should win?
-- **Touches:** access, approvals.
-
 ### Extra confirmation for more freedom
-- **Idea:** a change that makes Loom more careful applies at once. A change that gives it more freedom, such as a higher limit or auto, needs a second confirmation. This goes with [the stricter setting winning](#when-two-settings-disagree).
+- **Idea:** a change that makes Loom more careful applies at once. A change that gives it more freedom, such as a higher limit or auto, needs a second confirmation. This goes with the agreed rule that [the stricter setting wins](ARCHITECTURE.md#principles).
 - **Why:** a mistaken tap on a phone can't loosen a limit.
 - **Status:** new.
 - **Open question:** which settings count as more freedom, and is a second tap enough?
@@ -219,7 +191,10 @@ The numbers in brackets are from the [archived list](archive/plan/06-open-questi
 
 | Question | Why it matters |
 |---|---|
-| Does Trading 212 accept trades that Loom suggests and Aayan approves, and automatic exits? | Needs a written answer before real money |
+| Does Trading 212 accept trades that Loom suggests and Aayan approves, a stop placed straight after an approved buy, and other automatic exits? | Needs a written answer before real money. The agreed rule that approving a buy approves its stop depends on it |
+| Does Trading 212 accept a strategy making small trades alone? | The second trust step depends on it |
+| What counts as a small trade, what earns each trust step, and what comes after small trades? | Trust in steps is agreed, but its numbers aren't |
+| If Aayan closes the keep-or-remove question for a stock's exit plans without choosing, do the plans stay? | Suggested answer: yes, because that keeps the shares protected |
 | What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
 | When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |
 | What should trade size and exposure be measured against until the budget exists? (Q8) | Closes R5 |
