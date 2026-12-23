@@ -79,6 +79,7 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 ## Protecting the money
 
 - **Budget:** Loom can never spend more than its own budget, and losses are never topped up automatically.
+- **Split between strategies:** each strategy has a share of the budget, and some is kept as cash. Aayan can change the split in Settings at any time, with something like sliders. The starting values are Leaders 30%, Ballast 30%, Keepers 15%, Quick wins 10%, Research bot 5% and cash 10%.
 - **Loss limit:** hitting one pauses new buys. Loom can still sell, to protect Aayan. Stopping everything, sells included, is a separate emergency button.
 - **Lowering how much Loom can use:** if Loom holds more than the new limit, it stops buying until it is back under, and doesn't sell in a hurry to get there.
 - **Changing a setting:** a change that makes Loom more careful applies at once. A change that gives it more freedom needs an extra confirmation.
@@ -123,6 +124,7 @@ The pass marks themselves are [drafts](STRETCH.md#the-pass-marks-for-each-strate
 | Fees counted in profit | Not built. A design exists on the September branch |
 | A fixed budget for Loom | Not built. Trades are sized from all the cash in the connected account |
 | Portfolio limit and per-stock switches | Not built |
+| Split between strategies, changed in Settings | Not built |
 | Alert when a scheduled run is missed | Not built |
 | Asking whose shares were sold | Not built |
 | Fee check before every trade | Not built. Needs fees to be counted first |

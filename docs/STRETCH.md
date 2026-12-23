@@ -21,13 +21,6 @@ To add an idea, copy this:
 
 ## Ideas in play
 
-### How the money is split
-- **Idea:** give each strategy a fixed share, with some cash kept free. The draft is Leaders 30%, Ballast 30%, Keepers 15%, Quick wins 10%, Research bot 5% and cash 10%.
-- **Why:** the riskier strategies can't take more than their share.
-- **Status:** ready for Aayan to decide.
-- **Open question:** do these shares look right? The live amount is left until a strategy is close to promotion.
-- **Touches:** all strategies, the budget.
-
 ### The pass marks for each strategy
 - **Idea:** each strategy file has a draft: a minimum time, a number of trades, a result after costs and a largest fall.
 - **Why:** setting them before demo starts is [agreed](ARCHITECTURE.md#how-loom-proves-itself), but the numbers aren't.
@@ -134,6 +127,7 @@ The numbers in brackets are from the [archived list](archive/plan/06-open-questi
 | What skill or luck score is good enough, and should it be one of the pass marks? | Prototype A uses 90%. The slow strategies trade too rarely to get a useful score |
 | How many blocked trades are needed before they say anything about a rule? | A few winners shouldn't loosen a limit |
 | How long is a hunch followed, and does Loom give a second opinion when it's logged? | Hunches are agreed, but not the details |
+| When Aayan lowers a strategy's share below what it holds, does it stop buying until it is back under, like the limit for the whole of Loom? | Suggested answer: yes, so nothing is sold in a hurry |
 | If Aayan closes the keep-or-remove question for a stock's exit plans without choosing, do the plans stay? | Suggested answer: yes, because that keeps the shares protected |
 | What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
 | When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |

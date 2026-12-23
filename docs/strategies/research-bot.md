@@ -4,7 +4,7 @@
 
 It also watches the shares Aayan bought and may suggest trades in them. Nothing is sold unless Aayan approves that exact trade, and those suggestions are scored separately.
 
-**Approval (agreed):** it can suggest trades from its own small share of the money. Aayan approves every one, and it never runs on auto. The size of the share is [still open](../STRETCH.md#how-the-money-is-split).
+**Approval (agreed):** it can suggest trades from its own small share of the money. Aayan approves every one, and it never runs on auto. The share starts at 5%, and [Aayan can change it in Settings](../ARCHITECTURE.md#protecting-the-money).
 
 **Status:** not built. Everything below is a draft to test.
 

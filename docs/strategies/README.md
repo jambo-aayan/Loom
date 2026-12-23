@@ -20,4 +20,4 @@ One file per strategy. Each says what the strategy is for, how it buys and sells
 - Draft: before promotion, 4 weeks with no missed exits, duplicate orders or trades outside the budget.
 - Draft: changing a buy or sell rule restarts the demo test. The old version is kept for comparison.
 
-How the money is split is [still open](../STRETCH.md#how-the-money-is-split).
+Aayan sets how the money is split between them in Settings. The starting values are in [ARCHITECTURE.md](../ARCHITECTURE.md#protecting-the-money).
