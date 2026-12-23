@@ -56,7 +56,7 @@ flowchart LR
 ```
 
 1. A strategy suggests a trade, with a confidence figure, the reason, the size and the planned exit.
-2. Aayan approves or rejects it. A suggestion that isn't answered expires. Approving a buy also approves its stop, so the shares are protected while Aayan is asleep. This still needs Trading 212 to confirm it's allowed.
+2. Aayan approves or rejects it. A suggestion that isn't answered expires, sooner for a fast strategy like Quick wins than for a slow one like Leaders. When Aayan approves, Loom checks the price again and cancels if it has moved too far. Approving a buy also approves its stop, so the shares are protected while Aayan is asleep. This still needs Trading 212 to confirm it's allowed.
 3. Loom checks the stop button, the real-money gate and the risk limits just before it sends any order. It also skips any trade whose likely profit doesn't clearly beat its fees.
 4. Trading 212 fills the order. Loom records it under the strategy that made it.
 5. The position is sold at its target, its stop or its time limit.
@@ -85,6 +85,13 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 
 The exact numbers are [still open](STRETCH.md#open-questions).
 
+## When something goes wrong or changes
+
+- **A scheduled run is missed:** Aayan gets an alert, so Loom never goes quiet without them knowing.
+- **Aayan sells shares in a stock Loom also holds:** Loom stops trading that stock and asks whose shares were sold. Trading 212 shows one combined position, so Loom can't tell by itself.
+
+What's undecided about these is in the [open questions](STRETCH.md#open-questions).
+
 ## Where the build stands
 
 | Part | Today |
@@ -93,7 +100,8 @@ The exact numbers are [still open](STRETCH.md#open-questions).
 | Stop button and the two gates (real money, auto trading) | Built. The button in the app covers demo only (R7) |
 | Every suggestion kept, with Aayan's note and what would have happened | Built |
 | The strategy's own reason for a trade | Partly: worked out, but not saved |
-| Suggestions that expire | Built, at 24 hours for every strategy |
+| Suggestions that expire | Partly: built at 24 hours for every strategy. A different time for each strategy isn't built |
+| Price checked again on approval | Not built |
 | Comparison with an index fund | Built, per strategy and overall |
 | Confidence figure | Built, from backtest results. Its known weakness is in [STRETCH.md](STRETCH.md#open-questions) |
 | Loss limit that pauses buys but still allows sells | Partly: a daily limit is built, but it is faulty (R6) and stops sells too |
@@ -104,6 +112,8 @@ The exact numbers are [still open](STRETCH.md#open-questions).
 | Fees counted in profit | Not built. A design exists on the September branch |
 | A fixed budget for Loom | Not built. Trades are sized from all the cash in the connected account |
 | Portfolio limit and per-stock switches | Not built |
+| Alert when a scheduled run is missed | Not built |
+| Asking whose shares were sold | Not built |
 | Fee check before every trade | Not built. Needs fees to be counted first |
 | Extra confirmation for more freedom | Not built |
 | One approval for a buy and its stop | Not built. Waits for Trading 212's answer |

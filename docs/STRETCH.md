@@ -52,23 +52,9 @@ To add an idea, copy this:
 ### Permission that runs out
 - **Idea:** Aayan lets Loom trade until a set date. If it isn't renewed, Loom stops buying but still runs the exits on what it holds.
 - **Why:** Loom never keeps buying for months because nobody looked.
-- **Status:** new.
-- **Open question:** how long should it last, and is it one date for all of Loom or one per strategy?
+- **Status:** exploring. Aayan isn't sure about it (23 December).
+- **Open question:** is the safety worth one more thing for Aayan to do, even with a reminder first? How long should it last, and is it one date for all of Loom or one per strategy?
 - **Touches:** access, exits. It needs the same "stop buying, keep selling" switch as [the loss limit](ARCHITECTURE.md#protecting-the-money).
-
-### Alert when Loom goes quiet
-- **Idea:** each scheduled run reports in, and Aayan gets an alert when one is missed.
-- **Why:** if the server or Trading 212 goes down, someone finds out.
-- **Status:** new.
-- **Open question:** which channel?
-- **Touches:** scheduled jobs. The duplicate-order fault (R2) is separate and already agreed.
-
-### A different expiry for each strategy
-- **Idea:** a Quick wins suggestion expires sooner than a Leaders one, and Loom checks the price again on approval, cancelling if it has moved too far.
-- **Why:** a buy can't be approved at yesterday's price.
-- **Status:** new.
-- **Open question:** how long for each, and how far is too far?
-- **Touches:** suggestions, approvals.
 
 ### View-only connection to the real account
 - **Idea:** connect with a key that can look but not trade, so the research bot can watch Aayan's shares.
@@ -83,13 +69,6 @@ To add an idea, copy this:
 - **Status:** ready for Aayan to decide.
 - **Open question:** is 15% right? It comes from the v4 plan.
 - **Touches:** the budget, "Aayan's own money is safe".
-
-### When Aayan sells shares Loom also holds
-- **Idea:** if Aayan sells in Trading 212 and the total falls below what Loom's record holds, Loom stops trading that stock and asks whose shares were sold.
-- **Why:** Trading 212 shows one combined position, so Loom can't tell by itself.
-- **Status:** new.
-- **Open question:** what happens to the exit plans while Loom waits for an answer?
-- **Touches:** Aayan's own shares, exits.
 
 ### A separate Trading 212 account for Loom
 - **Idea:** Loom trades in its own Invest account, away from the ISA.
@@ -169,6 +148,10 @@ The numbers in brackets are from the [archived list](archive/plan/06-open-questi
 | How far must a trade's likely profit beat its fees, and is it the same for every strategy? | The fee check is agreed. The Quick wins draft uses three times the costs |
 | What size of loss pauses buying, and is it per day, per week or both? | The loss limit is agreed, but its size isn't |
 | Which settings count as giving Loom more freedom, and is a second tap enough to confirm? | The extra confirmation is agreed, but not how it works |
+| How long should each strategy's suggestions last, and how far can the price move before Loom cancels? | Both rules are agreed, but not the numbers |
+| How should the missed-run alert arrive: phone, email or both? | The alert is agreed, but not the channel |
+| When Aayan sells shares in a stock Loom also holds, do the exit plans keep running while Loom waits for an answer? | Selling could touch the wrong shares, but stopping leaves Loom's unprotected |
+| Does Loom ask after every such sale, or only when fewer shares are left than its own record says? | Asking only then would mean fewer questions |
 | If Aayan closes the keep-or-remove question for a stock's exit plans without choosing, do the plans stay? | Suggested answer: yes, because that keeps the shares protected |
 | What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
 | When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |
