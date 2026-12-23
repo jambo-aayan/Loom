@@ -50,4 +50,4 @@ Tickets will live in Linear, which is not set up yet. Older issues are on GitHub
 
 ### Domain docs
 
-Single-context: `CONTEXT.md` at the repo root, plus `docs/adr/`. See `docs/agents/domain.md`.
+Single-context: `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.
