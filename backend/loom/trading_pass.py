@@ -6,6 +6,8 @@ paths go through the exact same risk/sizing re-check and kill-switch gate (story
 
 from __future__ import annotations
 
+import logging
+import math
 from datetime import datetime, timedelta
 
 from sqlalchemy import select
@@ -38,6 +40,8 @@ from loom.strategy import (
     Strategy,
 )
 
+logger = logging.getLogger("loom.trading_pass")
+
 STRATEGY_REGISTRY: dict[str, type[Strategy]] = {}
 
 
@@ -58,41 +62,80 @@ def get_or_create_book(session: Session, strategy_id: str | None, environment: E
     return book
 
 
-def book_positions(session: Session, book_id: str) -> tuple[PositionSnapshot, ...]:
-    """Derives current position lots for a book from its filled Orders — Loom's own audit trail
-    is the source of truth for book attribution (ADR-0010); the live broker remains the source
-    of truth for actual fills/positions overall (ADR-0003)."""
+def _open_lots(session: Session, book_id: str) -> dict[str, dict]:
+    """The lot walk behind both `book_positions` and `open_lot_opening_signal` — one traversal of
+    a book's filled orders, so the two cannot disagree about where the current lot began."""
+    # Ordered by fill time, not left to row order: average price is commutative so it never
+    # mattered, but add_count and entry_date both depend on which fill came first (#51).
     orders = (
         session.execute(
-            select(Order).where(Order.book_id == book_id, Order.status == OrderStatus.filled)
+            select(Order)
+            .where(Order.book_id == book_id, Order.status == OrderStatus.filled)
+            .order_by(Order.filled_at)
         )
         .scalars()
         .all()
     )
-    lots: dict[str, list[float]] = {}  # instrument -> [quantity, avg_price, add_count]
+    lots: dict[str, dict] = {}
     for order in orders:
         signal = session.get(Signal, order.signal_id)
         side = "sell" if signal and signal.action == "sell" else "buy"
         instrument = signal.instrument if signal else None
         if instrument is None:
             continue
-        qty, price, add_count = lots.get(instrument, [0.0, 0.0, 0.0])
+        lot = lots.setdefault(
+            instrument,
+            {"quantity": 0.0, "average_price": 0.0, "add_count": 0, "entry_date": None, "entry_signal_id": None},
+        )
+        qty = lot["quantity"]
         if side == "buy":
             new_qty = qty + order.quantity
-            price = (price * qty + (order.fill_price or 0.0) * order.quantity) / new_qty if new_qty else 0.0
+            lot["average_price"] = (
+                (lot["average_price"] * qty + (order.fill_price or 0.0) * order.quantity) / new_qty if new_qty else 0.0
+            )
             # A fresh position (qty was 0) starts its first lot; an "add" onto an existing
             # position is a further fill (story 22's fill-count cap for Volatility Harvester).
-            add_count = 1.0 if qty <= 1e-9 else add_count + 1.0
-            qty = new_qty
+            opening = qty <= 1e-9
+            lot["add_count"] = 1 if opening else lot["add_count"] + 1
+            if opening:
+                # Adds extend the open lot rather than restarting it, so these are set once when
+                # the position is opened and again only after it has been fully closed.
+                lot["entry_date"] = order.filled_at.date().isoformat() if order.filled_at else None
+                lot["entry_signal_id"] = signal.id
+            lot["quantity"] = new_qty
         else:
-            qty = max(0.0, qty - order.quantity)
-        lots[instrument] = [qty, price, add_count]
+            lot["quantity"] = max(0.0, qty - order.quantity)
 
+    return {instrument: lot for instrument, lot in lots.items() if lot["quantity"] > 1e-9}
+
+
+def book_positions(session: Session, book_id: str) -> tuple[PositionSnapshot, ...]:
+    """Derives current position lots for a book from its filled Orders — Loom's own audit trail
+    is the source of truth for book attribution (ADR-0010); the live broker remains the source
+    of truth for actual fills/positions overall (ADR-0003)."""
     return tuple(
-        PositionSnapshot(instrument=i, quantity=q, average_price=p, book_id=book_id, add_count=int(c))
-        for i, (q, p, c) in lots.items()
-        if q > 1e-9
+        PositionSnapshot(
+            instrument=instrument,
+            quantity=lot["quantity"],
+            average_price=lot["average_price"],
+            book_id=book_id,
+            add_count=lot["add_count"],
+            entry_date=lot["entry_date"],
+        )
+        for instrument, lot in _open_lots(session, book_id).items()
     )
+
+
+def open_lot_opening_signal(session: Session, book_id: str, instrument: str) -> Signal | None:
+    """The `Signal` that opened the currently-open lot, and therefore the `Exit plan` governing
+    it (ADR-0018): a position built from several entries is governed by the plan of the signal
+    that opened it, which later adds inherit rather than replace. Letting an add move the stop is
+    the doubling-down failure ADR-0009 singles out as the roster's most dangerous action.
+    """
+    lot = _open_lots(session, book_id).get(instrument)
+    if lot is None or lot["entry_signal_id"] is None:
+        return None
+    return session.get(Signal, lot["entry_signal_id"])
 
 
 def account_state_for_book(
@@ -137,9 +180,19 @@ def expire_stale_signals(
     max_age_hours: float = DEFAULT_SIGNAL_EXPIRY_HOURS,
     now: datetime | None = None,
 ) -> list[Signal]:
-    """A Signal left un-actioned past `max_age_hours` becomes `expired` (CONTEXT.md "Signal"
-    lifecycle) — attaches a counterfactual outcome the same way rejection does (story 66/67),
-    since History treats rejected and expired signals identically."""
+    """An entry `Signal` left un-actioned past `max_age_hours` becomes `expired` (CONTEXT.md
+    "Signal" lifecycle), and attaches a counterfactual outcome the same way rejection does
+    (story 66/67).
+
+    An **exit** is treated differently (#52, ADR-0018). An entry expires because the opportunity
+    genuinely passes — the price moved on. An exit's reason does not: the trend ended and the
+    position is still held. Expiring it would discard the strategy's judgment and silently
+    default to "hold", which is the one outcome nobody chose. So an exit survives as long as its
+    `Position` does, and is `withdrawn` once that position has closed by any other route —
+    otherwise the user is left able to approve the sale of something they no longer own.
+
+    Returns the expired signals only; withdrawals are not expiries and carry no counterfactual.
+    """
     now = now or datetime.utcnow()
     cutoff = now - timedelta(hours=max_age_hours)
     stale = list(
@@ -154,13 +207,28 @@ def expire_stale_signals(
         .all()
     )
 
+    expired: list[Signal] = []
+    open_instruments: dict[str, set[str]] = {}
     for signal in stale:
+        if _enum_value(signal.signal_type) == "exit":
+            held = open_instruments.get(signal.book_id)
+            if held is None:
+                held = {p.instrument for p in book_positions(session, signal.book_id)}
+                open_instruments[signal.book_id] = held
+            if signal.instrument in held:
+                continue  # position still open — the exit is still wanted
+            signal.status = SignalStatus.withdrawn
+            signal.decided_at = now
+            continue
+
         signal.status = SignalStatus.expired
         signal.decided_at = now
         _attach_counterfactual(signal, market_data_source)
-    if stale:
+        expired.append(signal)
+
+    if any(s.decided_at == now for s in stale):
         session.commit()
-    return stale
+    return expired
 
 
 def refresh_counterfactuals(session: Session, environment: Environment, market_data_source: MarketDataSource) -> int:
@@ -187,6 +255,26 @@ def refresh_counterfactuals(session: Session, environment: Environment, market_d
     return updated
 
 
+# Trading days are roughly 5 in every 7 calendar days before public holidays take their cut —
+# 252 trading days to a 365-day year, a ratio of about 1.45. The conversion deliberately
+# over-fetches: being short is the failure this exists to prevent, and an extra few bars of
+# history costs nothing while a missing one silently disables a strategy (#50).
+_CALENDAR_DAYS_PER_BAR = 1.45
+_HOLIDAY_BUFFER_DAYS = 10
+
+
+def calendar_days_for_bars(bars: int) -> int:
+    """The calendar window to request in order to come back with at least `bars` trading days."""
+    return math.ceil(bars * _CALENDAR_DAYS_PER_BAR) + _HOLIDAY_BUFFER_DAYS
+
+
+def roster_min_bars() -> int:
+    """The history the hungriest registered strategy needs. One window is fetched per pass and
+    shared across strategies, so it is sized for the most demanding one rather than per-strategy.
+    """
+    return max((cls().min_bars() for cls in STRATEGY_REGISTRY.values()), default=1)
+
+
 def run_trading_pass(
     environment: Environment,
     session: Session,
@@ -194,7 +282,7 @@ def run_trading_pass(
     market_data_source: MarketDataSource,
     universe: list[str],
     auto_approve_all: bool = False,
-    lookback_days: int = 200,
+    lookback_days: int | None = None,
     as_of: str | None = None,
 ) -> list[Signal]:
     if environment == Environment.live and not live_trading_gate.is_enabled(session):
@@ -211,11 +299,29 @@ def run_trading_pass(
     cash = broker.get_cash()
 
     as_of_date = datetime.utcnow().date() if as_of is None else datetime.fromisoformat(as_of).date()
-    start = (as_of_date - timedelta(days=lookback_days)).isoformat()
+    required_bars = roster_min_bars()
+    # Sized from what the strategies actually need, not a fixed number: `lookback_days` used to
+    # default to 200 *calendar* days, which is about 145 trading bars — less than the 200-201 two
+    # strategies require, so they silently evaluated nothing (#50).
+    window_days = lookback_days if lookback_days is not None else calendar_days_for_bars(required_bars)
+    start = (as_of_date - timedelta(days=window_days)).isoformat()
     end = as_of_date.isoformat()
     market_data = MarketData(
         histories={i: market_data_source.get_history(i, start, end) for i in universe}
     )
+
+    # A strategy skips instruments it lacks history for by simply producing nothing, which is
+    # indistinguishable from having nothing to say. Say it out loud instead.
+    for instrument, history in market_data.histories.items():
+        if len(history.bars) < required_bars:
+            logger.warning(
+                "short history for %s: %d bars over %d days, roster needs %d — strategies "
+                "requiring more than this will evaluate nothing for it",
+                instrument,
+                len(history.bars),
+                window_days,
+                required_bars,
+            )
 
     created: list[Signal] = []
     strategy_rows = session.execute(select(StrategyModel)).scalars().all()
