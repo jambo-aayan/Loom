@@ -54,28 +54,7 @@ To add an idea, copy this:
 - **Why:** Loom never keeps buying for months because nobody looked.
 - **Status:** new.
 - **Open question:** how long should it last, and is it one date for all of Loom or one per strategy?
-- **Touches:** access, exits. It needs the same "stop buying, keep selling" switch as [the loss limits](#loss-limits-that-pause-buying-but-keep-selling).
-
-### Extra confirmation for more freedom
-- **Idea:** a change that makes Loom more careful applies at once. A change that gives it more freedom, such as a higher limit or auto, needs a second confirmation. This goes with the agreed rule that [the stricter setting wins](ARCHITECTURE.md#principles).
-- **Why:** a mistaken tap on a phone can't loosen a limit.
-- **Status:** new.
-- **Open question:** which settings count as more freedom, and is a second tap enough?
-- **Touches:** settings, access, approvals.
-
-### Lowering the limit below what Loom holds
-- **Idea:** Loom stops buying until it is back under the limit, and doesn't sell in a hurry to get there.
-- **Why:** avoids forced sales at bad prices.
-- **Status:** ready for Aayan to decide.
-- **Open question:** none yet.
-- **Touches:** access.
-
-### Loss limits that pause buying but keep selling
-- **Idea:** hitting a loss limit, daily or weekly, stops new buys only. Stopping everything, sells included, stays a manual emergency button.
-- **Why:** today's stop button blocks sells too, which leaves shares unprotected in a falling market.
-- **Status:** exploring.
-- **Open question:** what size of loss should trigger it?
-- **Touches:** the stop button, R6, R7.
+- **Touches:** access, exits. It needs the same "stop buying, keep selling" switch as [the loss limit](ARCHITECTURE.md#protecting-the-money).
 
 ### Alert when Loom goes quiet
 - **Idea:** each scheduled run reports in, and Aayan gets an alert when one is missed.
@@ -91,13 +70,6 @@ To add an idea, copy this:
 - **Open question:** how long for each, and how far is too far?
 - **Touches:** suggestions, approvals.
 
-### A fee check before every trade
-- **Idea:** Loom compares the likely profit with the full cost of buying and selling, and skips the trade if the profit doesn't clearly beat it.
-- **Why:** small trades can win often and still lose money after costs. It matters most for [Quick wins](strategies/quick-wins.md), whose draft already asks for a target of three times the costs.
-- **Status:** new.
-- **Open question:** should every strategy have the same margin? Loom counts no fees today, so that comes first.
-- **Touches:** all strategies, above all Quick wins.
-
 ### View-only connection to the real account
 - **Idea:** connect with a key that can look but not trade, so the research bot can watch Aayan's shares.
 - **Why:** useful advice with no risk of a wrong order.
@@ -105,9 +77,9 @@ To add an idea, copy this:
 - **Open question:** does Trading 212 allow such a key? Its help page says permissions are chosen when a key is created, and a forum reply (not confirmed as staff) says the trading ones can be unticked. Check the list in the app. A login and a separate place for the key must come first. With this key, Aayan would place any suggested sale in Trading 212.
 - **Touches:** Research bot, R1.
 
-### Rules for Loom's budget
-- **Idea:** Loom spends no more than the smaller of its own cash and the account's free cash. Losses are never topped up automatically. Buying pauses if Loom's value falls 15% below its budget, or if its records don't match Trading 212's.
-- **Why:** the budget is the most Loom can lose, and a small problem can't grow.
+### When Loom should pause its own buying
+- **Idea:** buying pauses if Loom's value falls 15% below its budget, or if its records don't match Trading 212's. Loom also never spends more than the free cash in the account, even when its budget is larger.
+- **Why:** a small problem can't grow. The budget itself is [agreed](ARCHITECTURE.md#protecting-the-money).
 - **Status:** ready for Aayan to decide.
 - **Open question:** is 15% right? It comes from the v4 plan.
 - **Touches:** the budget, "Aayan's own money is safe".
@@ -152,7 +124,7 @@ To add an idea, copy this:
 - **Why:** it shows whether Loom's rules are helping or costing money. Loom already works out how trades Aayan turned down would have gone, so this would extend that to blocked ones.
 - **Status:** new.
 - **Open question:** how many blocked trades are needed before they say anything about a rule? A few winners shouldn't loosen a limit.
-- **Touches:** the results page, limits, [the fee check](#a-fee-check-before-every-trade).
+- **Touches:** the results page, limits, [the fee check](ARCHITECTURE.md#principles).
 
 ### Your time
 - **Idea:** show how many minutes a week Aayan spends supervising Loom.
@@ -194,6 +166,9 @@ The numbers in brackets are from the [archived list](archive/plan/06-open-questi
 | Does Trading 212 accept trades that Loom suggests and Aayan approves, a stop placed straight after an approved buy, and other automatic exits? | Needs a written answer before real money. The agreed rule that approving a buy approves its stop depends on it |
 | Does Trading 212 accept a strategy making small trades alone? | The second trust step depends on it |
 | What counts as a small trade, what earns each trust step, and what comes after small trades? | Trust in steps is agreed, but its numbers aren't |
+| How far must a trade's likely profit beat its fees, and is it the same for every strategy? | The fee check is agreed. The Quick wins draft uses three times the costs |
+| What size of loss pauses buying, and is it per day, per week or both? | The loss limit is agreed, but its size isn't |
+| Which settings count as giving Loom more freedom, and is a second tap enough to confirm? | The extra confirmation is agreed, but not how it works |
 | If Aayan closes the keep-or-remove question for a stock's exit plans without choosing, do the plans stay? | Suggested answer: yes, because that keeps the shares protected |
 | What is worth keeping from the v4 branch? (Q3) | Ends the last overlapping version |
 | When do automatic exits on demo go from recording to selling? (Q10) | Closes R4 |

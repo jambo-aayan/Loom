@@ -20,7 +20,7 @@ Make money through efficient trades, eventually with little supervision.
 |---|---|
 | Demo first | Every strategy starts on the demo account. It moves to real money only once proven, and only Aayan makes that switch |
 | Aayan's own money is safe | Loom must not put the money and shares already in the account at risk |
-| Profit means after fees | Fees count as costs in every profit figure, both estimated and real |
+| Profit means after fees | Fees count as costs in every profit figure, both estimated and real. If a trade's likely profit doesn't clearly beat its fees, Loom skips it |
 | One job per strategy | Each strategy makes one kind of trade and is judged on its own results |
 | Approval by default | A trade needs Aayan's approval unless Aayan has set it to auto |
 | Always clear whose shares are whose | The app shows shares Loom bought apart from shares Aayan bought, even in the same stock |
@@ -57,7 +57,7 @@ flowchart LR
 
 1. A strategy suggests a trade, with a confidence figure, the reason, the size and the planned exit.
 2. Aayan approves or rejects it. A suggestion that isn't answered expires. Approving a buy also approves its stop, so the shares are protected while Aayan is asleep. This still needs Trading 212 to confirm it's allowed.
-3. Loom checks the stop button, the real-money gate and the risk limits just before it sends any order.
+3. Loom checks the stop button, the real-money gate and the risk limits just before it sends any order. It also skips any trade whose likely profit doesn't clearly beat its fees.
 4. Trading 212 fills the order. Loom records it under the strategy that made it.
 5. The position is sold at its target, its stop or its time limit.
 
@@ -76,6 +76,15 @@ Turning Loom off for a stock that has exit plans asks Aayan whether to keep or r
 
 The research bot also watches the shares Aayan bought. It may suggest trades in them, but nothing is sold unless Aayan approves that exact trade. Those suggestions are scored separately. This is where things start. The end goal is for Loom to have the whole portfolio, once Aayan is confident in it.
 
+## Protecting the money
+
+- **Budget:** Loom can never spend more than its own budget, and losses are never topped up automatically.
+- **Loss limit:** hitting one pauses new buys. Loom can still sell, to protect Aayan. Stopping everything, sells included, is a separate emergency button.
+- **Lowering how much Loom can use:** if Loom holds more than the new limit, it stops buying until it is back under, and doesn't sell in a hurry to get there.
+- **Changing a setting:** a change that makes Loom more careful applies at once. A change that gives it more freedom needs an extra confirmation.
+
+The exact numbers are [still open](STRETCH.md#open-questions).
+
 ## Where the build stands
 
 | Part | Today |
@@ -87,7 +96,7 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 | Suggestions that expire | Built, at 24 hours for every strategy |
 | Comparison with an index fund | Built, per strategy and overall |
 | Confidence figure | Built, from backtest results. Its known weakness is in [STRETCH.md](STRETCH.md#open-questions) |
-| Daily loss limit that stops trading | Built but faulty (R6) |
+| Loss limit that pauses buys but still allows sells | Partly: a daily limit is built, but it is faulty (R6) and stops sells too |
 | Automatic exits | On the September branch ([PR 62](https://github.com/jambo-aayan/Loom/pull/62)), in a trial mode that only records what it would sell |
 | Approving from a phone notification | Code exists, never tested on a real phone |
 | Approving by email link | Code exists, real delivery not confirmed |
@@ -95,6 +104,8 @@ The research bot also watches the shares Aayan bought. It may suggest trades in 
 | Fees counted in profit | Not built. A design exists on the September branch |
 | A fixed budget for Loom | Not built. Trades are sized from all the cash in the connected account |
 | Portfolio limit and per-stock switches | Not built |
+| Fee check before every trade | Not built. Needs fees to be counted first |
+| Extra confirmation for more freedom | Not built |
 | One approval for a buy and its stop | Not built. Waits for Trading 212's answer |
 | Trust steps for each strategy | Not built. What counts as a small trade, and what earns each step, are [still open](STRETCH.md#open-questions) |
 | Shares shown as Loom's or Aayan's | Partly: Loom keeps a separate record per strategy and counts the rest as Aayan's, but R3 can mix them up |
